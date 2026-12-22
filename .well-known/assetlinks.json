@@ -2,7 +2,9 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "BURAYA_PAKET_ADI",
-    "sha256_cert_fingerprints": ["BURAYA_PLAY_CONSOLE_IMZA_PARMAK_IZI"]
+    "package_name": "io.github.nurfihrist.twa",
+    "sha256_cert_fingerprints": [
+      "D8:EC:F6:C2:A6:21:61:68:EF:DD:57:5F:94:39:AE:F4:86:63:79:41:AC:9B:3C:F0:36:57:DF:CF:C6:B3:39:10"
+    ]
   }
 }]
