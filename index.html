@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dijital-Kuran-Risale-i Nur-Kapsamlı-Atıflı-Fihrist-Çalışması</title>
 <meta property="og:title" content="Dijital-Kuran-Risale-i Nur-Kapsamlı-Atıflı-Fihrist-Çalışması">
-<meta property="og:image" content="thumb.jpg">
+<meta property="og:image" content="https://nurfihrist.github.io/thumb.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="theme-color" content="#0e4a3a">
 <meta name="description" content="Kur'ân-ı Kerîm ve Risale-i Nur için kapsamlı, atıflı dijital fihrist: âyet, kelime, kök, konu, hâşiye ve Risale bağlantıları.">
@@ -341,6 +341,11 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
 .kr-doc h1,.kr-doc h2,.kr-doc h3,.kr-doc h4,.kr-doc h5{font-family:"Noto Sans",system-ui,sans-serif;color:var(--green);line-height:1.3;margin:1.5em 0 .5em}
 .kr-doc h1{font-size:1.55em;text-align:center}.kr-doc h2{font-size:1.3em}.kr-doc h3{font-size:1.14em}.kr-doc h4,.kr-doc h5{font-size:1.02em}
 .kr-doc p{margin:0 0 .8em;text-align:justify;hyphens:auto}.kr-doc sup a{color:var(--red);text-decoration:none;font-weight:700;padding:0 1px}
+.kr-doc .hz{color:var(--green)}.kr-doc .kyn{font-size:.84em;color:var(--mute)}.kr-doc p:has(> .kyn:only-child){margin-top:-.3em}
+.khn{display:block;font:500 12.5px "Noto Sans",system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.kbooks{display:grid;gap:12px;margin:14px 0}.kbook-c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card,transparent);text-align:start;cursor:pointer;font:inherit;color:inherit}
+.kbook-c:hover{border-color:var(--gold,#c9a227)}.kbook-c b{font-size:18px;color:var(--green)}.kbook-c .muted{display:block;font-size:13.5px;margin-top:4px}
+.khbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.khbox input{width:120px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg,#fff);color:inherit}
 .kr-doc ol{font-size:.86em;color:var(--mute);border-top:1px solid var(--line);margin-top:3em;padding-top:1em}
 .kr-doc .kr-hit{animation:krHit 1.8s ease-out}@keyframes krHit{0%,40%{background:#e9c46a66}100%{background:transparent}}
 .kr-fn{position:absolute;left:12px;right:12px;bottom:12px;max-height:40%;overflow:auto;background:var(--paper);border:2px solid #5b6b1f;border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.3);padding:8px 12px 10px;font-size:15px;line-height:1.55;z-index:2}.kr-fn[hidden]{display:none}
@@ -765,14 +770,15 @@ V.ara=(_,o)=>{const q=(o.q||'').trim();const f=fold(q);const isAr=/[؀-ۿ]/.test
   const parts=[['sr-sure','Sûreler',sur.length],['sr-konu','Konular',cs.length],['sr-ar','Arapça metin',arList.length],['sr-meal','Meal',list.length],['sr-has','Hâşiyeler',hs.length],
     ['sr-tas','Risale taşları',stWait?'…':ssAll.length],['sr-eser','İslam ve Felsefe Çalışmaları',ehWait?'…':ehN?ehN+(ehMore?'+':''):0],['sr-cal','Çalışma notları',sts.length],['sr-vid','Videolar ve linkler',vs.length],['sr-kp','Konu paylaşımları',kps.length],['sr-kut','Nur Kütüphanesi',kts.length],['sr-kit','Kitap fihristleri',kfs.length]];
   const found=parts.filter(p=>p[2]==='…'||p[2]);
+  const hdm=q.match(/^\s*(?:hadis|hadîs|h)\s*\.?\s*(?:no\.?|numaras[ıi])?\s*:?\s*(\d{1,5})\s*$/i);const hdB=hdm?KITAP.filter(b=>b.had&&kHadOf(b,+hdm[1])!=null):[];
   const head=(id,t,n)=>`<h2 id="${id}" class="srh">${t} <span class="muted" style="font-size:15px">${n}</span></h2>`;
   return `<div class="crumbs">Arama · uygulamanın bütün bölümlerinde</div><h1>“${esc(q)}”</h1>
   ${isAr?'':`<div class="row"><button class="chip${o.prefix?'':' red'}" data-search="${esc(q)}" data-prefix="0">Tam kelime</button><button class="chip${o.prefix?' red':''}" data-search="${esc(q)}" data-prefix="1">Kelimenin başıyla (ekleriyle)</button><span class="muted" style="font-size:13.5px">— meal için; diğer bölümlerde kelimenin geçtiği her yer bulunur</span></div>`}
-  ${found.length?`<div class="card" style="padding:10px 14px"><span class="muted" style="font-size:14px">Bulunan yerler:</span> ${found.map(([id,t,n])=>`<button class="chip" data-jump="${id}">${t} <b>${n}</b></button>`).join(' ')}</div>`:(f.length>=2?'<p class="muted">Hiçbir bölümde bulunamadı.</p>':'<p class="muted">En az iki harf yazın.</p>')}
+  ${found.length?`<div class="card" style="padding:10px 14px"><span class="muted" style="font-size:14px">Bulunan yerler:</span> ${found.map(([id,t,n])=>`<button class="chip" data-jump="${id}">${t} <b>${n}</b></button>`).join(' ')}</div>`:hdB.length?'':(f.length>=2?'<p class="muted">Hiçbir bölümde bulunamadı.</p>':'<p class="muted">En az iki harf yazın.</p>')}
   ${sur.length?head('sr-sure','Sûreler',sur.length)+`<div class="meta">${sur.map(([x,k])=>`<button class="chip" data-go="sure-${k}">${k}. ${esc(x.tr)}</button>`).join('')}</div>`:''}
   ${cs.length?head('sr-konu','Konular (Mefhûm İndeksi)',cs.length)+`<div class="meta">${cs.map(([e,i])=>`<button class="chip" data-go="konu-${i}">◆ ${esc(cname(i))}</button>`).join('')}</div>`:''}
   ${arList.length?head('sr-ar','Arapça metinde geçtiği âyetler',arList.length)+resultList(arList,o):''}
-  ${!isAr&&f.length>=2?head('sr-meal','Mealde geçtiği âyetler',list.length)+(list.length?resultList(list,{...o,mark:o.prefix?f:{x:f}}):'<p class="muted">Mealde geçmiyor.</p>'):''}
+  ${!isAr&&f.length>=2&&!hdB.length?head('sr-meal','Mealde geçtiği âyetler',list.length)+(list.length?resultList(list,{...o,mark:o.prefix?f:{x:f}}):'<p class="muted">Mealde geçmiyor.</p>'):''}
   ${hs.length?head('sr-has','Hâşiyeler',hs.length)+hs.slice(0,60).map(h=>`<div class="card has">${h.s?`<div class="crumbs" style="margin-bottom:6px"><button class="chip red" data-go="ayet-${h.s}-${h.a}">${esc(S(h.s).tr)} ${h.s}:${h.a}</button>${h.e?' <span class="muted" style="font-size:12px">(yaklaşık)</span>':''}</div>`:''}<span class="n">(${h.n})</span> ${hlSnip(h.t,f)??esc(h.t)}</div>`).join(''):''}
   ${f.length>=3&&(ssAll.length||stWait)?head('sr-tas','Risale taşları',stWait?'':ssAll.length)+(stWait?'<p class="muted">Taşların tam metninde aranıyor…</p>':'')+tasGroups(ssAll.map(x=>x[1]),f,o):''}
   ${eh?eh.replace('<h2>','<h2 id="sr-eser" class="srh">'):''}
@@ -780,7 +786,7 @@ V.ara=(_,o)=>{const q=(o.q||'').trim();const f=fold(q);const isAr=/[؀-ۿ]/.test
   ${vs.length?head('sr-vid','Videolar ve linkler',vs.length)+vs.map(v=>vidCard(v,true)).join(''):''}
   ${kps.length?head('sr-kp','Konu paylaşımları (Mefhûm İndeksi)',kps.length)+kps.map(d=>kpCard(d,true)).join(''):''}
   ${kts.length?head('sr-kut','Nur Kütüphanesi',kts.length)+kts.map(x=>kutCard(x,true)).join(''):''}
-  ${kfs.length?head('sr-kit','Kitap fihristleri',kfs.length)+kfs.slice(0,60).map(([b,i])=>`<div class="card"><button class="lk" data-go="kitap-${b.id}-${i}">${esc(b.toc[i][1])}</button><div class="muted" style="font-size:13px">${esc(b.ti)} · s. ${b.toc[i][2]}${kitapPath(b,i).includes('›')?' · '+esc(kitapPath(b,i).split(' › ').slice(0,-1).join(' › ')):''}</div></div>`).join(''):''}`;
+  ${hdB.length?hdB.map(b=>`<h2 class="srh">📖 ${esc(b.ti)}</h2>`+kHadisBox(b,+hdm[1])).join(''):''}${kfs.length?head('sr-kit','Kitap fihristleri',kfs.length)+kfs.slice(0,60).map(([b,i])=>`<div class="card"><button class="lk" data-go="kitap-${b.id}-${i}">${esc(b.toc[i][1])}</button><div class="muted" style="font-size:13px">${esc(b.ti)} · s. ${b.toc[i][2]}${kitapPath(b,i).includes('›')?' · '+esc(kitapPath(b,i).split(' › ').slice(0,-1).join(' › ')):''}</div></div>`).join(''):''}`;
 };
 function stonesFor(s,a){const L=I.ayahStones.get(s+':'+a)||[];if(!L.length)return '<p class="muted">Bu âyet yüklenen Taşlar belgelerinde geçmiyor.</p>';
   return tasGroups(L.map(([i,t])=>[i,t]),'',null,`Bu âyeti anan ${L.length} taş`)}
@@ -828,17 +834,20 @@ V.tas=([i])=>{i=+i;if(D.stones[i]&&D.stones[i].rd!=null)i=D.stones[i].rd;const s
 };
 // ---------- taş linkleri (yalnız sahibi ekler, herkes görür) ----------
 let tasLinks=[];const TLMap=new Map();let TLAD=null;
+const TLM_KEY='fihrist_taslink_my_v1';let TLMY=[];try{TLMY=(JSON.parse(localStorage.getItem(TLM_KEY)||'[]')||[]).filter(x=>x&&x.url)}catch(e){TLMY=[]}
+function tlMySave(){try{localStorage.setItem(TLM_KEY,JSON.stringify(TLMY))}catch(e){toast('Bu cihazda saklanamadı.')}}
+const tlShared=()=>canVid&&!!db;
 function tlKey(x){let i=+x.tas;if(!D.stones)return null;if(D.stones[i]&&D.stones[i].rd!=null)i=D.stones[i].rd;
   if(x.ad&&D.stones[i]?.ad!==x.ad){if(!TLAD){TLAD=new Map();D.stones.forEach((st,j)=>{if(st.rd==null&&!TLAD.has(st.ad))TLAD.set(st.ad,j)})}const j=TLAD.get(x.ad);if(j!=null)i=j}
   return D.stones[i]?i:null}
-function tlIndex(){TLMap.clear();if(!D.stones)return;tasLinks.slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach(x=>{const k=tlKey(x);if(k!=null){if(!TLMap.has(k))TLMap.set(k,[]);TLMap.get(k).push(x)}})}
+function tlIndex(){TLMap.clear();if(!D.stones)return;[...tasLinks,...TLMY.map(x=>({...x,mine:true}))].sort((a,b)=>(a.created||0)-(b.created||0)).forEach(x=>{const k=tlKey(x);if(k!=null){if(!TLMap.has(k))TLMap.set(k,[]);TLMap.get(k).push(x)}})}
 async function loadTasLinks(){if(!db)return;try{const snap=await Promise.race([db.collection('taslink').get(),new Promise((_,no)=>setTimeout(()=>no(new Error('zaman aşımı')),10000))]);
   tasLinks=(snap.docs||snap||[]).map(d=>{const v=d.data?d.data():d;return{id:d.id||v.id,...v}}).filter(v=>v&&v.url);tlIndex()}catch(e){}}
 function tlCard(x,small){const ok=/^https:\/\//i.test(x.url||'');const yid=x.type!=='pdf'?ytId(x.url||''):'';let host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}
   const ic=x.type==='pdf'?'📕':yid||x.type==='video'?'▶':'🔗';const kind=x.type==='pdf'?'PDF':x.type==='video'?'Video':'Bağlantı';
-  const del=canVid&&!small?`<button class="chip red" data-tldel="${esc(x.id)}" title="Bu linki sil">Sil</button>`:'';
+  const del=(x.mine||canVid)&&!small?`<button class="chip red" data-tldel="${esc(x.id)}" title="Bu linki sil">Sil</button>`:'';
   const note=x.note?`<div class="knote" title="${esc(x.note)}">${esc(x.note)}</div>`:'';
-  const body=`<span class="th">${ic}${yid&&!small?`<img src="https://i.ytimg.com/vi/${yid}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span style="min-width:0"><span class="vt">${esc(x.title||host||x.url)}</span><br><span class="muted" style="font-size:13px">${kind}${x.speaker?' · '+esc(x.speaker):''}${host?' · '+esc(host):''}</span>${note}</span>`;
+  const body=`<span class="th">${ic}${yid&&!small?`<img src="https://i.ytimg.com/vi/${yid}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span style="min-width:0"><span class="vt">${esc(x.title||host||x.url)}</span><br><span class="muted" style="font-size:13px">${kind}${x.speaker?' · '+esc(x.speaker):''}${host?' · '+esc(host):''}${x.mine?' · <b>kişisel</b>':''}</span>${note}</span>`;
   return `<div class="card vid kut tl">${ok?`<a class="vl" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${body}</a>`:`<span class="vl">${body}</span>`}${del?`<span class="kact">${del}</span>`:''}</div>`}
 function tlForm(i,t){const tab=(k,l)=>`<button class="${t===k?'on':''}" data-tltab="${k}">${l}</button>`;
   return `<div class="card" style="padding:12px 14px"><div class="tabs" role="tablist" style="margin:0 0 10px">${tab('link','🔗 Link')}${tab('video','▶ Video')}${tab('pdf','📕 PDF linki')}</div>
@@ -848,19 +857,22 @@ function tlForm(i,t){const tab=(k,l)=>`<button class="${t===k?'on':''}" data-tlt
   ${t==='video'?`<label>Konuşmacı <span class="hint">— isteğe bağlı</span><input id="tlSp" type="text" maxlength="100" style="width:100%"></label>`:''}
   <label>Kısa açıklama <span class="hint">— isteğe bağlı</span><textarea id="tlNo" style="height:70px;width:100%"></textarea></label>
   <div class="row"><button class="btn" data-tlsave="${i}">Kaydet</button><button class="btn ghost" data-tlcancel="1">Vazgeç</button></div></div></div>`}
-function tlSection(i){const o=H.stack[H.i]?.opts||{};const L=TLMap.get(i)||[];if(!L.length&&!canVid)return '';
-  return `<h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">🔗 Linkler${L.length?` <span class="muted" style="font-size:15px">${L.length}</span>`:''}${canVid&&!o.tlAdd?`<button class="chip" data-tladd="link" title="Bu taşa video, PDF veya bağlantı ekleyin (herkes görür, yalnız siz ekleyip silebilirsiniz)">✚ Link ekle</button>`:''}</h2>
-  ${canVid&&o.tlAdd?tlForm(i,o.tlAdd):''}${L.length?L.map(x=>tlCard(x)).join(''):(canVid&&!o.tlAdd?'<p class="muted" style="margin:0 0 8px">Bu taşa henüz link eklenmedi. “✚ Link ekle” ile video, PDF veya bir bağlantı ekleyebilirsiniz.</p>':'')}`}
+function tlSection(i){const o=H.stack[H.i]?.opts||{};const L=TLMap.get(i)||[];const sh=tlShared();
+  const tip=sh?'Bu taşa video, PDF veya bağlantı ekleyin (herkes görür, yalnız siz ekleyip silebilirsiniz)':'Bu taşa kendiniz için video, PDF veya bağlantı ekleyin (yalnız bu cihazda saklanır, yalnız siz görürsünüz)';
+  return `<h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">🔗 Linkler${L.length?` <span class="muted" style="font-size:15px">${L.length}</span>`:''}${!o.tlAdd?`<button class="chip" data-tladd="${sh?'link':'video'}" title="${tip}">✚ ${sh?'Link ekle':'Video / link ekle'}</button>`:''}</h2>
+  ${o.tlAdd?tlForm(i,o.tlAdd):''}${L.length?L.map(x=>tlCard(x)).join(''):(!o.tlAdd?`<p class="muted" style="margin:0 0 8px">${sh?'Bu taşa henüz link eklenmedi. “✚ Link ekle” ile video, PDF veya bir bağlantı ekleyebilirsiniz.':'Bu taşla ilgili bir video sohbet veya bağlantı biliyorsanız “✚ Video / link ekle” ile kendiniz için ekleyebilirsiniz; yalnız bu cihazda saklanır.'}</p>`:'')}`}
 async function tlSave(i){const v=id=>($(id)?.value||'').trim();const op=H.stack[H.i].opts;const t=op.tlAdd||'link';
   let url=v('#tlUrl');if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
   if(!/^https:\/\/[^\s]+\.[^\s]+/i.test(url)){toast('Lütfen https:// ile başlayan geçerli bir adres yazın.');return}
   const st=D.stones[i];if(!st){toast('Taş bulunamadı.');return}
   const d={tas:i,ad:st.ad,id_:st.id||'',type:t,url,title:v('#tlTi'),note:v('#tlNo'),created:Date.now()};if(t==='video')d.speaker=v('#tlSp');
   const nid='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(!tlShared()){const mid='m'+nid.slice(1);TLMY.push({id:mid,...d});tlMySave();tlIndex();op.tlAdd=false;const y=window.scrollY;render();window.scrollTo(0,y);toast('Link eklendi (yalnız bu cihazda).');return}
   try{await db.collection('taslink').doc(nid).set(d)}catch(e){toast('Kaydedilemedi: '+(e.message||e));return}
   tasLinks.push({id:nid,...d});tlIndex();op.tlAdd=false;const y=window.scrollY;render();window.scrollTo(0,y);toast('Link eklendi.')}
 async function tlDel(id){const op=H.stack[H.i].opts;if(op.tlconfirm!==id){op.tlconfirm=id;toast('Silmek için “Sil”e tekrar basın.');return}
-  op.tlconfirm=null;try{await db.collection('taslink').doc(id).delete()}catch(e){toast('Silinemedi: '+(e.message||e));return}
+  op.tlconfirm=null;if(TLMY.some(x=>x.id===id)){TLMY=TLMY.filter(x=>x.id!==id);tlMySave();tlIndex();const y=window.scrollY;render();window.scrollTo(0,y);toast('Link silindi.');return}
+  try{await db.collection('taslink').doc(id).delete()}catch(e){toast('Silinemedi: '+(e.message||e));return}
   tasLinks=tasLinks.filter(x=>x.id!==id);tlIndex();const y=window.scrollY;render();window.scrollTo(0,y);toast('Link silindi.')}
 const kutLinkRow=()=>`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px"><span style="font-size:22px">📚</span><span style="flex:1;min-width:200px">Eserlerin PDF'leri, video sohbetler ve linkler <b>Nur Kütüphanesi</b>'nde.</span><button class="btn ghost" data-go="kutuphane">Kütüphaneyi aç</button></div>`;
 V.risale=(_,o)=>{const docs=new Map();D.stones.forEach((st,i)=>{if(st.rd!=null)return;const d=st.src[0];if(!docs.has(d))docs.set(d,new Map());const groups=docs.get(d);const g=st.g;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(i)});
@@ -1435,7 +1447,7 @@ function ntLnSave(){const n=NT.notes.find(x=>x.id===LNNOTE);if(n){n.ln=LNSEL.sli
 function ntFor(g){return NT.notes.filter(n=>n.go===g||(n.ln||[]).includes(g))}
 function ntLnChips(n){return (n.ln||[]).length?`<div class="meta ntln">🔗 ${n.ln.map(g=>`<button class="chip" data-go="${esc(g)}">${esc(lnLabel(g))}</button>`).join('')}</div>`:''}
 function ntMiniCard(n,g){const tp=NT.topics.find(t=>t.id===n.t);const others=[n.go,...(n.ln||[])].filter(x=>x&&x!==g&&x!=='incil');
-  return `<div class="card ntmini"><div class="nttx">❝ ${esc(n.tx.length>320?n.tx.slice(0,320)+'…':n.tx)} ❞</div>${n.cm?`<div class="ntcm">${esc(n.cm)}</div>`:''}
+  return `<div class="card ntmini"><div class="nttx">❝ ${esc(n.tx.length>320?n.tx.slice(0,320)+'…':n.tx)} ❞</div>${n.cm?`<div class="ntcm">${esc(n.cm)}</div>`:''}${ntUrlChip(n)}
    <div class="meta" style="margin-top:6px">${others.map(x=>`<button class="chip" data-go="${esc(x)}">${esc(x===n.go?'↩ '+n.src:lnLabel(x))}</button>`).join('')}<button class="chip" data-ntln="${esc(n.id)}" data-nopop="1">🔗 Bağla</button>${tp?`<button class="chip" data-go="notlar-${esc(tp.id)}" data-nopop="1">📒 ${esc(tp.name)}</button>`:''}</div></div>`}
 function ntMini(g,pane){const L=ntFor(g);if(!L.length)return '';const t=`📝 Notlarım <span class="muted">· ${L.length}</span>`;return (pane?`<div class="pa-h">${t}</div>`:`<h2>${t}</h2>`)+L.map(n=>ntMiniCard(n,g)).join('')}
 function ntViews(){if(typeof PANES==='undefined')return;panesRefill();const r=H.stack[H.i]?.route||'';if(/^(ayet-|tas-|incil)/.test(r))keepRender()}
@@ -1756,15 +1768,21 @@ function ntDialog(tx,p,src){const so=src||paneSrc(p);ntDraft={...so};LNSEL=[];LN
    <div class="muted" style="font-size:13px;margin:-4px 0 4px">Kaynak: <b>${esc(so.src)}</b></div>
    <label class="wbl">Konu<select id="ntTo">${NT.topics.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.name)} (${ntOf(t.id).length})</option>`).join('')}<option value="__new"${has?'':' selected'}>✚ Yeni konu…</option></select></label>
    <label class="wbl" id="ntNewW"${has?' hidden':''}>Yeni konunun adı<input id="ntNew" type="text" maxlength="80" placeholder="ör. Sabır, Şükür, Ölüm"></label>
-   <label class="wbl"><span>Kendi notunuz <span class="hint">— isteğe bağlı</span></span><input id="ntCm" type="text" maxlength="400"></label>${lnUI()}
+   <label class="wbl"><span>Kendi notunuz <span class="hint">— isteğe bağlı</span></span><input id="ntCm" type="text" maxlength="400"></label>
+   <label class="wbl"><span>Video / link <span class="hint">— isteğe bağlı; konuyla ilgili bir video sohbet veya sayfa adresi${so.go&&/^tas-/.test(so.go)?' (taşın Linkler bölümüne de eklenir)':''}</span></span><input id="ntUrl" type="url" inputmode="url" placeholder="https://…"></label>${lnUI()}
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn ghost" data-ntcancel="1">Vazgeç</button><button class="btn" data-ntadd="1">Ekle</button></div></div>`;
   document.body.appendChild(d);lnWire();$('#ntTo').addEventListener('change',e=>{$('#ntNewW').hidden=e.target.value!=='__new';if(e.target.value==='__new')$('#ntNew').focus()});
   d.addEventListener('click',e=>{if(e.target===d)ntClose()});(has?$('#ntTx'):$('#ntNew')).focus()}
 function ntClose(){animOut(document.getElementById('ntModal'));ntDraft=null}
+const ntUrlNorm=u=>{u=(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return /^https:\/\/[^\s]+\.[^\s]+/i.test(u)?u:null};
+function ntUrlChip(n){if(!n.url)return '';const v=ytId(n.url);let h='';try{h=new URL(n.url).hostname.replace(/^www\./,'')}catch(e){}return `<div class="meta" style="margin-top:4px"><a class="chip" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-nopop="1">${v?'▶ Video':'🔗 Link'} · ${esc(h)}</a></div>`}
+function ntTasLink(n){const m=/^tas-(\d+)$/.exec(n.go||'');if(!m||!n.url||!D.stones?.[+m[1]])return;const i=+m[1],st=D.stones[i];if(TLMY.some(x=>x.url===n.url&&+x.tas===i))return;
+  TLMY.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),tas:i,ad:st.ad,id_:st.id||'',type:ytId(n.url)?'video':'link',url:n.url,title:(NT.topics.find(t=>t.id===n.t)?.name||''),note:n.cm||'',created:Date.now(),fromNote:n.id});tlMySave();tlIndex()}
 function ntAdd(){if(!ntDraft)return;const tx=$('#ntTx').value.trim();if(!tx){toast('İfade boş olamaz.');return}
+  const url=ntUrlNorm($('#ntUrl')?.value);if(url===null){toast('Video / link adresi geçersiz (https://… ile başlamalı).');$('#ntUrl').focus();return}
   let t=$('#ntTo').value;if(t==='__new'){const nm=$('#ntNew').value.trim();if(!nm){toast('Yeni konunun adını yazın.');$('#ntNew').focus();return}
     const ex=NT.topics.find(x=>x.name.toLocaleLowerCase('tr-TR')===nm.toLocaleLowerCase('tr-TR'));if(ex)t=ex.id;else{t=ntId('k');NT.topics.push({id:t,name:nm,created:Date.now()})}}
-  NT.notes.push({id:ntId('n'),t,tx,src:ntDraft.src,go:ntDraft.go,r:ntDraft.r||null,cm:$('#ntCm').value.trim(),ln:LNSEL.slice(),created:Date.now()});NT.cur=t;ntSave();ntClose();selHide();
+  NT.notes.push({id:ntId('n'),t,tx,src:ntDraft.src,go:ntDraft.go,r:ntDraft.r||null,cm:$('#ntCm').value.trim(),ln:LNSEL.slice(),created:Date.now(),...(url?{url}:{})});NT.cur=t;if(url)ntTasLink(NT.notes[NT.notes.length-1]);ntSave();ntClose();selHide();
   const nm=NT.topics.find(x=>x.id===t)?.name;toast(`“${nm}” konusuna eklendi (${ntOf(t).length} not).`);if(/^notlar/.test(H.stack[H.i]?.route||''))rerender()}
 // --- seçince çıkan "Not al" düğmesi ---
 let selBtn=null,selT=null,selInfo=null;
@@ -1810,7 +1828,7 @@ function kMine(b){const B=kitapGet(b);if(!B)return'';const ks=[...new Set([...Ob
   if(!ks.length)return '<p class="muted">Henüz toplanan, not alınan ya da bağlanan başlık yok. İçindekiler sekmesinde bir başlığın yanındaki “🔗 Not · Bağ” düğmesine basın.</p>';
   return ks.map(k=>{const e=B.toc[k],v=KNOT[kKey(b,k)]||{},L=kLinksOf(b,k).filter(x=>x.dir==='→');return `<div class="card kmine"><div class="row" style="gap:8px;align-items:baseline"><button class="lk" style="flex:1;text-align:start" data-go="kitap-${b}-${k}"><b>${esc(e[1])}</b></button>${v.c?'📌':''}<button type="button" class="kread" data-kread="${b}:${e[2]}">📖 s. ${e[2]}</button></div><div class="muted" style="font-size:13px">${esc(kitapPath(B,k))}</div>${v.n?`<div class="kmine-n">${esc(v.n)}</div>`:''}${L.map(x=>{const t=kTarget(b,x.to);return `<div class="kpn-l"><button class="lk" data-go="${t.go}"><span class="kpn-ty">${esc(x.ty)} →</span> ${esc(t.ti)}</button>${x.no?` <span class="muted">· ${esc(x.no)}</span>`:''}</div>`}).join('')}</div>`}).join('')}
 function kKonuLinks(i){const L=Object.values(KBAG).filter(v=>v&&v.to==='m:'+i);if(!L.length)return'';return `<div class="card"><b>📖 Kitap fihristinden bağladığınız başlıklar</b>${L.map(v=>{const B=kitapGet(v.b),e=B&&B.toc[v.k];return e?`<div class="kpn-l"><button class="lk" data-go="kitap-${v.b}-${v.k}"><span class="kpn-ty">${esc(v.ty)}</span> ${esc(e[1])} <span class="muted">· ${esc(B.ti)} s. ${e[2]}</span></button>${v.no?` <span class="muted">· ${esc(v.no)}</span>`:''}</div>`:''}).join('')}</div>`}
-document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.kbk[data-kbi]')){d.open?KDOPEN.add(d.dataset.kbi):KDOPEN.delete(d.dataset.kbi)}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.kbk[data-kbi]')){d.open?KDOPEN.add(d.dataset.kbi):KDOPEN.delete(d.dataset.kbi);const bb=d.querySelector('.bbody');if(d.open&&bb&&!bb.children.length){const[id,bi]=d.dataset.kbi.split(':'),B=kitapGet(id),bl=B&&kitapBlocks(B)[+bi];if(bl)bb.innerHTML=kitapRows(B,bl,null)}}},true);
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-kact]');if(a){const id=a.dataset.kact.replace(':','-');KOPEN.has(id)?KOPEN.delete(id):KOPEN.add(id);kRer();if(KOPEN.has(id))setTimeout(()=>document.querySelector(`[data-knote="${id}"]`)?.focus({preventScroll:true}),30);return}
   const t=e.target.closest('[data-ktop]');if(t){const[b,k]=t.dataset.ktop.split('-');const v=KNOT[t.dataset.ktop]||{};kNote(b,+k,{c:!v.c});kRer();return}
@@ -1856,9 +1874,9 @@ async function krRender(){if(KR.doc){krDocGo(KR.p);return}const el=krEl(),b=KR.b
     c.width=vp.width;c.height=vp.height;c.style.width=(vp.width/dpr)+'px';c.style.height=(vp.height/dpr)+'px';
     await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;bd.scrollTop=0}catch(e){krMsg('Sayfa gösterilemedi: '+(e.message||e))}
   KR.busy=false;if(KR.again){KR.again=false;krRender()}}
-async function krOpen(id,p){const b=kitapGet(id);if(!b)return;const prev=(KR.pdf||KR.doc)&&KR.pdfId===id&&!document.getElementById('kr')?.hidden?krPos():((KR.pdf||KR.doc)&&KR.pdfId===id?krPos():null);KR.b=b;KR.p=+p||1;KR.z=1;const el=krEl();el.hidden=false;document.documentElement.classList.add('kr-on');
+async function krOpen(id,p,ti,h){const b=kitapGet(id);if(!b)return;KR.want=(ti!=null&&ti!=='')?{ti:+ti,h:h?+h:0}:null;const prev=(KR.pdf||KR.doc)&&KR.pdfId===id&&!document.getElementById('kr')?.hidden?krPos():((KR.pdf||KR.doc)&&KR.pdfId===id?krPos():null);KR.b=b;KR.p=+p||1;KR.z=1;const el=krEl();el.hidden=false;document.documentElement.classList.add('kr-on');
   el.querySelector('.kr-t').textContent='📖 '+b.ti;el.querySelector('.kr-p').value=KR.p;el.querySelector('.kr-off').innerHTML='';
-  if((KR.pdf||KR.doc)&&KR.pdfId===id){if(prev&&KR.hi>=0)KR.hist[KR.hi]=prev;await krRender();krPushCur();return}KR.pdf=null;KR.labels=null;KR.pdfId=id;KR.doc=null;
+  if((KR.pdf||KR.doc)&&KR.pdfId===id){if(prev&&KR.hi>=0)KR.hist[KR.hi]=prev;if(KR.doc&&KR.want)krDocWant();else await krRender();krPushCur();return}KR.pdf=null;KR.labels=null;KR.pdfId=id;KR.doc=null;
   let html=null;try{html=await idbGet('kitapDoc:'+id)}catch(e){}
   if(typeof html==='string'&&html){krMsg('');krOpenDoc(html);return}
   let buf=null;try{buf=await idbGet('kitapPdf:'+id)}catch(e){}
@@ -1868,9 +1886,28 @@ async function krOpen(id,p){const b=kitapGet(id);if(!b)return;const prev=(KR.pdf
 const MAMMOTH=['lib/mammoth.browser.min.js'];
 function krMamLib(){if(window.mammoth)return Promise.resolve();const one=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{sc.remove();no(new Error('Word okuyucu yüklenemedi (internet bağlantısını kontrol edin)'))};document.head.appendChild(sc)});
   return one(MAMMOTH[0]).catch(()=>one(MAMMOTH[1]))}
+// Word renklerini (doğrudan renk) okuyucuda korumak için: belge.xml'de renkli koşulara küçük işaret ekler (yalnız bu cihazda)
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function docxColorPatch(buf,cols){if(typeof DecompressionStream==='undefined')return buf;const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)return buf;
+  const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const ents=[];
+  for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)return buf;const nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const nameB=u.slice(o+46,o+46+nl),ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),ds=lo+30+ln+lx;
+    ents.push({fl:dv.getUint16(o+8,true)&0x0800,m:dv.getUint16(o+10,true),tm:dv.getUint32(o+12,true),crc:dv.getUint32(o+16,true),cs:dv.getUint32(o+20,true),us:dv.getUint32(o+24,true),nameB,name:new TextDecoder().decode(nameB),data:u.subarray(ds,ds+dv.getUint32(o+20,true))});o+=46+nl+xl+cl}
+  const D=ents.find(x=>x.name==='word/document.xml');if(!D)return buf;
+  let raw=D.data;if(D.m===8)raw=new Uint8Array(await new Response(new Blob([D.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(D.m!==0)return buf;
+  let x=new TextDecoder().decode(raw);const tag={'small-caps':'<w:smallCaps/>','strike':'<w:strike/>','u':'<w:u w:val="single"/>'};
+  cols.forEach(([hex,prop])=>{const t=tag[prop];if(t)x=x.replace(new RegExp('<w:color w:val="'+hex+'"[^>]*/>','gi'),m=>m+t)});
+  const nd=new TextEncoder().encode(x);Object.assign(D,{m:0,data:nd,crc:crc32(nd),cs:nd.length,us:nd.length});
+  let tot=22;ents.forEach(z=>tot+=30+z.nameB.length+z.data.length+46+z.nameB.length);const out=new Uint8Array(tot),w=new DataView(out.buffer);let p=0;
+  ents.forEach(z=>{z.lo=p;w.setUint32(p,0x04034b50,true);w.setUint16(p+4,20,true);w.setUint16(p+6,z.fl,true);w.setUint16(p+8,z.m,true);w.setUint32(p+10,z.tm,true);w.setUint32(p+14,z.crc,true);w.setUint32(p+18,z.cs,true);w.setUint32(p+22,z.us,true);w.setUint16(p+26,z.nameB.length,true);w.setUint16(p+28,0,true);out.set(z.nameB,p+30);p+=30+z.nameB.length;out.set(z.data,p);p+=z.data.length});
+  const cd=p;ents.forEach(z=>{w.setUint32(p,0x02014b50,true);w.setUint16(p+4,20,true);w.setUint16(p+6,20,true);w.setUint16(p+8,z.fl,true);w.setUint16(p+10,z.m,true);w.setUint32(p+12,z.tm,true);w.setUint32(p+16,z.crc,true);w.setUint32(p+20,z.cs,true);w.setUint32(p+24,z.us,true);w.setUint16(p+28,z.nameB.length,true);w.setUint16(p+30,0,true);w.setUint16(p+32,0,true);w.setUint16(p+34,0,true);w.setUint16(p+36,0,true);w.setUint32(p+38,0,true);w.setUint32(p+42,z.lo,true);out.set(z.nameB,p+46);p+=46+z.nameB.length});
+  w.setUint32(p,0x06054b50,true);w.setUint16(p+4,0,true);w.setUint16(p+6,0,true);w.setUint16(p+8,ents.length,true);w.setUint16(p+10,ents.length,true);w.setUint32(p+12,p-cd,true);w.setUint32(p+16,cd,true);w.setUint16(p+20,0,true);
+  return out.buffer}
 async function krPick(f){const id=KR.b.id;const isDoc=/\.docx$/i.test(f.name)||/wordprocessingml/.test(f.type||'');
   try{if(isDoc){krMsg('Word dosyası hazırlanıyor… (ilk seferde birkaç saniye sürebilir)');await krMamLib();
-      const r=await window.mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});if(!r.value)throw new Error('dosyada metin bulunamadı');
+      let ab=await f.arrayBuffer(),sm=[];if(KR.b.colors){try{ab=await docxColorPatch(ab,KR.b.colors);sm=KR.b.colors.map(c=>c[1]+' => '+c[2])}catch(e){console.warn('renk',e)}}
+      const r=await window.mammoth.convertToHtml({arrayBuffer:ab},sm.length?{styleMap:sm}:undefined);if(!r.value)throw new Error('dosyada metin bulunamadı');
       await idbPut('kitapDoc:'+id,r.value);await idbDel('kitapPdf:'+id);KR.pdf=null;KR.pdfId=id;krMsg('');krOpenDoc(r.value);toast('Word dosyası bu cihazda saklandı.')}
     else if(/\.pdf$/i.test(f.name)||/pdf/.test(f.type||'')){krMsg('PDF hazırlanıyor…');const buf=await f.arrayBuffer();await idbPut('kitapPdf:'+id,buf);await idbDel('kitapDoc:'+id);KR.doc=null;KR.pdf=null;KR.pdfId=id;await krOpenPdf(buf)}
     else krMsg('Lütfen .docx (Word) veya .pdf dosyası seçin.',true)}
@@ -1883,10 +1920,13 @@ function krOpenDoc(html){const el=krEl(),d=el.querySelector('.kr-doc'),bd=el.que
   d.querySelectorAll('[id]').forEach(x=>{x.dataset.kid=x.id;x.removeAttribute('id')});
   const E=[...d.querySelectorAll('h1,h2,h3,h4,h5,h6,p')].filter(x=>!x.closest('li[data-kid^="footnote-"],li[data-kid^="endnote-"]'));
   const K=E.map(x=>[/^H/.test(x.tagName),krKey(x.textContent)]);const T=KR.b.toc,M=new Array(T.length).fill(-1);let ptr=0;
-  T.forEach((e,i)=>{const tk=krKey(e[1]);for(let j=ptr;j<Math.min(E.length,ptr+800);j++){const[hd,k]=K[j];if((hd&&tk.length>=3&&k.includes(tk))||(!hd&&tk.length>=5&&k.startsWith(tk))){M[i]=j;ptr=j+1;break}}});
+  if(T.some(e=>e[5])){const em=new Map(E.map((x,j)=>[x,j]));d.querySelectorAll('[data-kid]').forEach(a=>{const c=a.closest('h1,h2,h3,h4,h5,h6,p');const i=c&&em.has(c)?T.findIndex(e=>e[5]===a.dataset.kid):-1;if(i>=0)M[i]=em.get(c)})}
+  T.forEach((e,i)=>{if(M[i]>=0){ptr=M[i]+1;return}const tk=krKey(e[1]);for(let j=ptr;j<Math.min(E.length,ptr+800);j++){const[hd,k]=K[j];if((hd&&tk.length>=3&&k.includes(tk))||(!hd&&tk.length>=5&&k.startsWith(tk))){M[i]=j;ptr=j+1;break}}});
   for(let i=0;i<M.length;i++)if(M[i]<0)M[i]=i?M[i-1]:0;
   KR.doc={E,M};d.hidden=false;bd.classList.add('doc');el.querySelector('.kr-c').hidden=true;el.querySelector('.kr-msg').hidden=true;
-  d.style.fontSize=(17*KR.z)+'px';KR.fq=null;krDocGo(KR.p);krHistReset()}
+  d.style.fontSize=(17*KR.z)+'px';KR.fq=null;if(KR.want)krDocWant();else krDocGo(KR.p);krHistReset()}
+function krDocWant(){const w=KR.want;KR.want=null;if(!w||!KR.doc)return;krDocGo(0,w.ti);if(!w.h)return;const D=KR.doc,a=D.M[w.ti]||0,z=w.ti+1<D.M.length&&D.M[w.ti+1]>a?D.M[w.ti+1]:a+800,re=new RegExp('^\\s*'+w.h+'(\\s|$)');
+  for(let j=a;j<Math.min(z+1,D.E.length);j++){const x=D.E[j];if(re.test(x.textContent||'')){const bd=krEl().querySelector('.kr-bd');KR.lock=Date.now();bd.scrollTop=Math.max(0,x.offsetTop-10);x.classList.remove('kr-hit');void x.offsetWidth;x.classList.add('kr-hit');break}}}
 function krDocGo(p,ti){const D=KR.doc,T=KR.b.toc;if(!D)return;const el=krEl(),bd=el.querySelector('.kr-bd');let i=0,j;
   if(ti!=null){i=Math.max(0,Math.min(T.length-1,ti));j=D.M[i];p=T[i][2]}
   else{p=Math.max(1,+p||1);for(let k=0;k<T.length;k++){if(T[k][2]<=p)i=k;else break}j=D.M[i];const n=i+1;
@@ -1895,7 +1935,7 @@ function krDocGo(p,ti){const D=KR.doc,T=KR.b.toc;if(!D)return;const el=krEl(),bd
   KR.lock=Date.now();bd.scrollTop=Math.max(0,x.offsetTop-10);x.classList.remove('kr-hit');void x.offsetWidth;x.classList.add('kr-hit');
   krDocInfo()}
 function krDocInfo(){const T=KR.b.toc,e=T[KR.ti||0],el=krEl();el.querySelector('.kr-p').value=KR.p;
-  el.querySelector('.kr-off').innerHTML=`<span>📄 Word metni · <b>${esc(kitapPath(KR.b,KR.ti||0))}</b> <span class="muted">(basılı s. ${e[2]})</span></span><span class="muted kr-note">Word dosyasında basılı sayfa olmadığı için “s.” numaraları bölüm içinde yaklaşık konuma götürür. ◀ ▶ önceki / sonraki başlık.</span>`}
+  el.querySelector('.kr-off').innerHTML=`<span>📄 Word metni · <b>${esc(kitapPath(KR.b,KR.ti||0))}</b> <span class="muted">(${KR.b.pgw?'Word':'basılı'} s. ${e[2]})</span></span><span class="muted kr-note">Word dosyasında basılı sayfa olmadığı için “s.” numaraları bölüm içinde yaklaşık konuma götürür. ◀ ▶ önceki / sonraki başlık.</span>`}
 function krDocStep(d){krDocGo(0,(KR.ti||0)+d)}
 function krDocTrack(){if(!KR.doc||Date.now()-(KR.lock||0)<400)return;const D=KR.doc,T=KR.b.toc,bd=krEl().querySelector('.kr-bd'),y=bd.scrollTop+60;let lo=0,hi=T.length-1,i=0;
   while(lo<=hi){const m=(lo+hi)>>1;if(D.E[D.M[m]].offsetTop<=y){i=m;lo=m+1}else hi=m-1}
@@ -1952,7 +1992,7 @@ function krFindGo(d){const P=KR.fP;if(!P||!P.hits.length)return;const el=krEl(),
   KR.lock=Date.now();bd.scrollTop+=ms[0].getBoundingClientRect().top-bd.getBoundingClientRect().top-bd.clientHeight/3;
   el.querySelector('.kr-cnt').textContent=`${P.fi+1}/${P.hits.length}${P.more?'+':''}`;setTimeout(()=>{KR.lock=0;krDocTrack()},30)}
 function krClose(){const el=document.getElementById('kr');if(el){const fn=el.querySelector('.kr-fn');animOut(el,()=>{el.hidden=true;if(fn)fn.hidden=true},true)}document.documentElement.classList.remove('kr-on')}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-kread]');if(r){e.preventDefault();e.stopPropagation();const[id,p]=r.dataset.kread.split(':');krOpen(id,p);return}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-kread]');if(r){e.preventDefault();e.stopPropagation();const[id,p,ti,h]=r.dataset.kread.split(':');krOpen(id,p,ti,h);return}
   if(!e.target.closest('#kr'))return;const nv=e.target.closest('[data-krnav]');if(nv){const d=+nv.dataset.krnav;if(KR.doc){krJump(()=>krDocStep(d));return}krJump(()=>{KR.p=Math.max(1,KR.p+d);return krRender()});return}
   const hb=e.target.closest('[data-krh]');if(hb){krHist(+hb.dataset.krh);return}
   if(e.target.closest('[data-krfind]')){krFindOpen();return}if(e.target.closest('[data-krfx]')){krFindClose();return}
@@ -2150,7 +2190,7 @@ colRender();
 
 // --- metin olarak paylaşım ---
 function ntText(t){const tp=NT.topics.find(x=>x.id===t);const L=ntOf(t);
-  return `📒 ${tp?.name||'Notlarım'}\n\n`+L.map((n,i)=>`${i+1}. ❝ ${n.tx} ❞\n— ${n.src}${n.cm?`\n   (${n.cm})`:''}${(n.ln||[]).length?`\n   🔗 ${n.ln.map(lnLabel).join(' · ')}`:''}`).join('\n\n')+`\n\nDijital Kur'ân – Risale-i Nur Fihrist Çalışması:\n${appBase()}`}
+  return `📒 ${tp?.name||'Notlarım'}\n\n`+L.map((n,i)=>`${i+1}. ❝ ${n.tx} ❞\n— ${n.src}${n.cm?`\n   (${n.cm})`:''}${n.url?`\n   ▶ ${n.url}`:''}${(n.ln||[]).length?`\n   🔗 ${n.ln.map(lnLabel).join(' · ')}`:''}`).join('\n\n')+`\n\nDijital Kur'ân – Risale-i Nur Fihrist Çalışması:\n${appBase()}`}
 async function ntCopy(t){try{await navigator.clipboard.writeText(ntText(t));toast('Notlar kopyalandı; istediğiniz yere yapıştırabilirsiniz.')}catch(e){toast('Kopyalanamadı.')}}
 // --- PDF (tarayıcıda çizilir; harici kütüphane yok) ---
 function pdfFromJpegs(pages){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
@@ -2193,7 +2233,8 @@ V.notlar=(args,o)=>{const tid=args[0]&&NT.topics.some(t=>t.id===args[0])?args[0]
    ${L.length?L.map((n,i)=>`<div class="card ntcard"><div class="nttx">❝ ${esc(n.tx)} ❞</div>
      <div class="row" style="gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><button class="lk ntsrc" data-go="${esc(n.go)}" title="Kaynağı pencerede aç">— ${esc(n.src)}</button></div>${ntLnChips(n)}
      ${o.ntCm===n.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="ntCmIn" type="text" value="${esc(n.cm||'')}" maxlength="400" placeholder="Kendi notunuz" style="flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><button class="chip" data-ntcmsave="${esc(n.id)}">Kaydet</button></div>`:n.cm?`<div class="ntcm">${esc(n.cm)}</div>`:''}
-     <div class="row ntact"><button class="chip" data-ntmv="${esc(n.id)}" data-d="-1" ${i?'':'disabled'} title="Yukarı taşı" aria-label="Yukarı taşı">▲</button><button class="chip" data-ntmv="${esc(n.id)}" data-d="1" ${i<L.length-1?'':'disabled'} title="Aşağı taşı" aria-label="Aşağı taşı">▼</button><button class="chip" data-ntcm="${esc(n.id)}">✎ ${n.cm?'Notu düzenle':'Not ekle'}</button>
+     ${o.ntUrl===n.id?`<div class="row" style="gap:6px;margin-top:6px"><input id="ntUrlIn" type="url" inputmode="url" value="${esc(n.url||'')}" placeholder="https://… (video veya sayfa adresi)" style="flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><button class="chip" data-nturlsave="${esc(n.id)}">Kaydet</button></div>`:ntUrlChip(n)}
+     <div class="row ntact"><button class="chip" data-ntmv="${esc(n.id)}" data-d="-1" ${i?'':'disabled'} title="Yukarı taşı" aria-label="Yukarı taşı">▲</button><button class="chip" data-ntmv="${esc(n.id)}" data-d="1" ${i<L.length-1?'':'disabled'} title="Aşağı taşı" aria-label="Aşağı taşı">▼</button><button class="chip" data-ntcm="${esc(n.id)}">✎ ${n.cm?'Notu düzenle':'Not ekle'}</button><button class="chip" data-nturl="${esc(n.id)}">▶ ${n.url?'Linki değiştir':'Video / link ekle'}</button>
       ${NT.topics.length>1?`<select class="ntmove" data-ntto="${esc(n.id)}" aria-label="Başka konuya taşı"><option value="">Taşı…</option>${NT.topics.filter(t=>t.id!==tid).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select>`:''}
       ${canVid&&db?`<button class="chip" data-ntvec="${esc(n.id)}"${n.vec?' disabled':''} title="Ana sayfadaki Günün vecizesi havuzuna ekle">${n.vec?'✓ Vecizede':'❝ Günün vecizesine gönder'}</button>`:''}<button class="chip" data-ntln="${esc(n.id)}" title="Bu notu başka taşlara, âyetlere, İncil yerlerine bağlayın">🔗 Bağla${(n.ln||[]).length?' ('+n.ln.length+')':''}</button><span style="flex:1"></span><button class="chip red" data-ntdel="${esc(n.id)}">Sil</button></div></div>`).join(''):'<p class="muted">Bu konuda henüz not yok. Bir pencerede ifade seçip “❝ Not al”a basın.</p>'}`:''}`};
 function ntMove(id,d){const L=NT.notes;const n=L.find(x=>x.id===id);if(!n)return;const same=L.filter(x=>x.t===n.t);const k=same.indexOf(n),o=same[k+d];if(!o)return;const a=L.indexOf(n),b=L.indexOf(o);[L[a],L[b]]=[L[b],L[a]];ntSave();rerender()}
@@ -2204,30 +2245,45 @@ ntBadge();
 // ---------- Kitap fihristleri (telifli eserlerin metni değil, içindekiler + âyet künyeleri) ----------
 let KITAP=[];const KIDX=new Map();
 async function loadKitap(){try{const r=await fetch('data/kitaplar.json',{cache:'no-cache'});if(r.ok)KITAP=await r.json()}catch(e){}
-  KIDX.clear();KITAP.forEach(b=>b.refs.forEach(([s0,a,b2,p,k])=>{for(let x=a;x<=b2;x++){const key=s0+':'+x;if(!KIDX.has(key))KIDX.set(key,[]);const L=KIDX.get(key);if(!L.some(y=>y.b===b&&y.k===k&&y.p===p))L.push({b,k,p})}}));
+  KIDX.clear();KITAP.forEach(b=>b.refs.forEach(([s0,a,b2,p,k,h])=>{for(let x=a;x<=b2;x++){const key=s0+':'+x;if(!KIDX.has(key))KIDX.set(key,[]);const L=KIDX.get(key);if(!L.some(y=>y.b===b&&y.k===k&&y.p===p&&y.h===h))L.push({b,k,p,h})}}));
   if(/^(kitap|ayet|ara)/.test(H.stack[H.i]?.route||''))rerender()}
 const kitapGet=id=>KITAP.find(b=>b.id===id);
 function kitapPath(b,k){if(k<0)return'';const T=b.toc,out=[];let lv=99;for(let i=k;i>=0;i--){if(T[i][0]<lv){out.unshift(T[i]);lv=T[i][0];if(lv===1)break}}return out.map(e=>e[1]).join(' › ')}
-const kitapRefsOf=k=>{const b=KITAP[0];return b?b.refs.filter(r=>r[4]===k):[]};
+function kitapRefsOf(b,k){if(!b)return[];if(!b._rk){b._rk=new Map();b.refs.forEach(r=>{if(!b._rk.has(r[4]))b._rk.set(r[4],[]);b._rk.get(r[4]).push(r)})}return b._rk.get(k)||[]}
+const kHadOf=(b,n)=>b&&b.had?b.had[n]:undefined;
 function kitapAyahHTML(s0,a,compact){const L=KIDX.get(s0+':'+a)||[];if(!L.length)return'';const by=new Map();L.forEach(x=>{if(!by.has(x.b))by.set(x.b,[]);by.get(x.b).push(x)});
-  return [...by].map(([b,xs])=>{xs.sort((u,v)=>u.p-v.p);return `${compact?`<div class="pa-h">📖 ${esc(b.ti)} <span class="muted">· ${xs.length} yer</span></div>`:`<h2>📖 ${esc(b.ti)}'nda <span class="muted" style="font-size:15px">· ${esc(b.au)}</span></h2>`}
-   <div class="kfl">${xs.map(x=>`<div class="kfrow"><button type="button" class="kread" data-kread="${b.id}:${x.p}" data-nopop="1" title="Kitabı ${x.p}. sayfada aç">📖 s. ${x.p}</button><button class="lk kfr" data-go="kitap-${b.id}-${x.k}" data-nopop="1" title="Kitabın fihristinde bu bölümü aç">${esc(kitapPath(b,x.k))}</button></div>`).join('')}</div>
-   ${compact?'':`<p class="muted" style="font-size:13px;margin:4px 0 0">Sayfa numaraları basılı baskıya göredir. “📖 s.” düğmesi kitabı o sayfada açar; bunun için kitabın PDF'ini bir kez seçmeniz yeter (dosya yalnız sizin tarayıcınızda kalır).</p>`}`}).join('')}
-V.kitap=(args,o)=>{const b=kitapGet(args[0]);if(!b)return KITAP.length?nf():'<p class="muted">Yükleniyor…</p>';const sel=args[1]!=null?+args[1]:null;const tab=o.ktab||'icerik';
-  const nA=new Set(b.refs.map(r=>r[0]+':'+r[1])).size;const T=b.toc;
-  const blocks=[];T.forEach((e,i)=>{if(e[0]===1||!blocks.length)blocks.push([]);blocks[blocks.length-1].push(i)});
-  const cnt=ix=>ix.reduce((t,i)=>t+kitapRefsOf(i).length,0);
-  const selTop=sel!=null?blocks.findIndex(bl=>bl.includes(sel)):-1;
-  return `<div class="crumbs">Kitap fihristleri</div><h1>📖 ${esc(b.ti)}</h1>
+  return [...by].map(([b,xs])=>{xs.sort((u,v)=>u.p-v.p||(u.h||0)-(v.h||0));const hd=b.unit==='hadis';return `${compact?`<div class="pa-h">📖 ${esc(b.ti)} <span class="muted">· ${xs.length} ${hd?'hadis':'yer'}</span></div>`:`<h2>📖 ${esc(b.inn||b.ti+"'nda")} <span class="muted" style="font-size:15px">· ${esc(b.au)}</span></h2>`}
+   <div class="kfl">${xs.map(x=>`<div class="kfrow">${x.h?`<button type="button" class="kread" data-kread="${b.id}:${x.p}:${x.k}:${x.h}" data-nopop="1" title="Hadis ${x.h}'i okuyucuda aç">📖 Hadis ${x.h}</button>`:`<button type="button" class="kread" data-kread="${b.id}:${x.p}" data-nopop="1" title="Kitabı ${x.p}. sayfada aç">📖 s. ${x.p}</button>`}<button class="lk kfr" data-go="kitap-${b.id}-${x.k}" data-nopop="1" title="Kitabın fihristinde bu bölümü aç">${esc(kitapPath(b,x.k))}</button></div>`).join('')}</div>
+   ${compact?'':(b.pgw?`<p class="muted" style="font-size:13px;margin:4px 0 0">“📖 Hadis” düğmesi hadisi okuyucuda açar; bunun için Word dosyanızı bir kez seçmeniz yeter (dosya yalnız sizin tarayıcınızda kalır, siteye yüklenmez).</p>`:`<p class="muted" style="font-size:13px;margin:4px 0 0">Sayfa numaraları basılı baskıya göredir. “📖 s.” düğmesi kitabı o sayfada açar; bunun için kitabın PDF'ini bir kez seçmeniz yeter (dosya yalnız sizin tarayıcınızda kalır).</p>`)}`}).join('')}
+function kitapListHTML(){return `<h1>📖 Kitap fihristleri</h1><p class="sub">Kitapların içindekileri, konu başlıkları ve içlerinde anılan âyetler. Telifli metinler burada yer almaz; kendi dosyanızı okuyucuda bir kez seçerseniz yalnız sizin cihazınızda açılır.</p>
+  <div class="kbooks">${KITAP.map(b=>{const nA=new Set(b.refs.map(r=>r[0]+':'+r[1])).size,nh=b.had?Object.keys(b.had).length:0;return `<button type="button" class="kbook-c" data-go="kitap-${b.id}"><b>📖 ${esc(b.ti)}</b><span class="muted">${esc(b.au)}</span><span class="muted">${b.toc.length.toLocaleString('tr')} başlık${nh?` · ${nh.toLocaleString('tr')} hadis`:''} · ${b.refs.length} âyet atfı · ${nA} farklı âyet</span></button>`}).join('')}</div>`}
+const kSortT=t=>(t||'').replace(/^[^\p{L}\d]+/u,'');const kLetter=t=>{const c=kSortT(t).charAt(0).toLocaleUpperCase('tr');return({'Â':'A','Î':'İ','Û':'U','I':'I'})[c]||c||'#'};
+function kitapBlocks(b){if(b._bl)return b._bl;const T=b.toc;let bl=[];
+  if(b.alpha){const ix=T.map((e,i)=>i).sort((x,y)=>kSortT(T[x][1]).localeCompare(kSortT(T[y][1]),'tr'));const by=new Map();ix.forEach(i=>{const L=kLetter(T[i][1]);if(!by.has(L))by.set(L,[]);by.get(L).push(i)});
+    bl=[...by].map(([L,ix])=>({ix,hd:`<span class="bt" style="font-size:18px">${esc(L)}</span>`,sub:`${ix.length} başlık`,flat:1}))}
+  else{const g=[];T.forEach((e,i)=>{if(e[0]===1||!g.length)g.push([]);g[g.length-1].push(i)});bl=g.map(ix=>{const h=T[ix[0]];return{ix,hd:`<span class="bt" style="font-size:16.5px">${h[3]?`<span class="muted" style="font-size:13px">${esc(h[3])} · </span>`:''}${esc(h[1])}</span>`,sub:`s. ${h[2]}`}})}
+  return b._bl=bl}
+function kHadisBox(b,n){const ti=kHadOf(b,n);if(!n)return'<p class="muted" style="margin:6px 0 0">Bir hadis numarası yazın (ör. 3551).</p>';if(ti==null)return`<p class="muted" style="margin:6px 0 0">${n} numaralı hadis bu dosyada yok.</p>`;const e=b.toc[ti];
+  const R=kitapRefsOf(b,ti).filter(r=>r[5]===n);return `<div class="card" style="margin:8px 0 0"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap"><b style="flex:1">Hadis ${n}</b><button type="button" class="kread" data-kread="${b.id}:${e[2]}:${ti}:${n}" title="Hadisi okuyucuda aç">📖 Hadisi aç</button></div>
+   <div style="margin-top:4px"><button class="lk" data-go="kitap-${b.id}-${ti}">${esc(kitapPath(b,ti))}</button> <span class="muted" style="font-size:13px">· s. ${e[2]}</span></div>
+   ${R.length?`<div class="meta" style="margin-top:6px">${R.map(r=>`<button class="chip" data-go="ayet-${r[0]}-${r[1]}">${esc(S(r[0]).tr)} ${r[0]}:${r[1]}${r[2]>r[1]?'-'+r[2]:''}</button>`).join('')}</div>`:''}</div>`}
+V.kitap=(args,o)=>{if(!args[0])return KITAP.length?kitapListHTML():'<p class="muted">Yükleniyor…</p>';const b=kitapGet(args[0]);if(!b)return KITAP.length?nf():'<p class="muted">Yükleniyor…</p>';const sel=args[1]!=null?+args[1]:null;const tab=o.ktab||'icerik';
+  const nA=new Set(b.refs.map(r=>r[0]+':'+r[1])).size;const T=b.toc,nh=b.had?Object.keys(b.had).length:0;
+  const blocks=kitapBlocks(b);
+  const cnt=ix=>ix.reduce((t,i)=>t+kitapRefsOf(b,i).length,0);
+  const selTop=sel!=null?blocks.findIndex(bl=>bl.ix.includes(sel)):-1;
+  const pgTxt=b.pgw?'sayfa numaraları Word dosyanızın sayfalarıdır':'sayfa numaraları basılı baskıya göredir';
+  return `<div class="crumbs"><button class="lk" data-go="kitap">Kitap fihristleri</button></div><h1>📖 ${esc(b.ti)}</h1>
   <p class="sub" style="margin-bottom:4px"><b>${esc(b.au)}</b> · ${esc(b.pub)}</p>
-  <p class="muted" style="font-size:14px">Bu sayfa kitabın <b>fihristidir</b>: içindekiler ve her bölümde anılan âyetler. Kitabın metni telif hakkı nedeniyle burada yer almaz; sayfa numaraları basılı baskıya göredir. ${b.toc.length} başlık · ${b.refs.length} âyet künyesi · ${nA} farklı âyet.</p>
-  <div class="meta" style="margin:10px 0"><button class="chip${tab==='icerik'?' on':''}" data-kitabtab="icerik">İçindekiler</button><button class="chip${tab==='ayet'?' on':''}" data-kitabtab="ayet">Âyet sırasıyla</button><button class="chip${tab==='mine'?' on':''}" data-kitabtab="mine">📌 Notlarım ve bağlarım</button></div>
-  ${tab==='mine'?kMine(b.id):tab==='ayet'?kitapAyetList(b):blocks.map((bl,bi)=>{const h=T[bl[0]];const n=cnt(bl);const op=bi===selTop||KDOPEN.has(b.id+':'+bi)||bl.some(i=>KOPEN.has(kKey(b.id,i)));return `<details class="book kbk" data-kbi="${b.id}:${bi}"${op?' open':''}><summary><span class="bt" style="font-size:16.5px">${h[3]?`<span class="muted" style="font-size:13px">${esc(h[3])} · </span>`:''}${esc(h[1])}</span><span class="muted" style="font-size:13px;margin-inline-start:auto">s. ${h[2]}${n?` · ${n} âyet`:''}</span></summary><div class="bbody">
-    ${bl.map(i=>{const e=T[i],R=kitapRefsOf(i);return `<div class="kte l${e[0]}${i===sel?' on':''}" id="kt${i}"><div class="row" style="gap:8px;align-items:baseline"><span style="flex:1">${e[3]&&i!==bl[0]?`<span class="muted" style="font-size:12.5px">${esc(e[3])} · </span>`:''}${esc(e[1])}</span>${kBadges(b.id,i)}<button type="button" class="kact${KOPEN.has(kKey(b.id,i))?' on':''}" data-kact="${b.id}:${i}" title="Bu başlığı başka başlıklara ve konulara bağla, not al, topla">🔗 Not · Bağ</button><button type="button" class="kread" data-kread="${b.id}:${e[2]}" title="Kitabı ${e[2]}. sayfada aç">📖 s. ${e[2]}</button></div>
+  <p class="muted" style="font-size:14px">Bu sayfa kitabın <b>fihristidir</b>: ${b.alpha?'konu başlıkları (harf sırasıyla)':'içindekiler'}${nh?', hadis numaraları':''} ve ${nh?'hadislerde':'her bölümde'} anılan âyetler. Kitabın metni telif hakkı nedeniyle burada yer almaz; ${pgTxt}. ${T.length.toLocaleString('tr')} başlık${nh?` · ${nh.toLocaleString('tr')} hadis`:''} · ${b.refs.length} âyet künyesi · ${nA} farklı âyet.</p>
+  <div class="meta" style="margin:10px 0"><button class="chip${tab==='icerik'?' on':''}" data-kitabtab="icerik">${b.alpha?'Konular (A–Z)':'İçindekiler'}</button>${nh?`<button class="chip${tab==='hadis'?' on':''}" data-kitabtab="hadis">Hadis no.</button>`:''}<button class="chip${tab==='ayet'?' on':''}" data-kitabtab="ayet">Âyet sırasıyla</button><button class="chip${tab==='mine'?' on':''}" data-kitabtab="mine">📌 Notlarım ve bağlarım</button></div>
+  ${tab==='hadis'&&nh?`<div class="card"><div class="khbox"><label for="khIn"><b>Hadis numarası</b></label><input id="khIn" type="number" inputmode="numeric" min="1" data-khb="${b.id}" value="${o.khn||''}" placeholder="ör. 3551"></div><div id="khRes">${kHadisBox(b,+o.khn||0)}</div></div>`:tab==='mine'?kMine(b.id):tab==='ayet'?kitapAyetList(b):blocks.map((bl,bi)=>{const n=cnt(bl.ix);const op=bi===selTop||KDOPEN.has(b.id+':'+bi)||bl.ix.some(i=>KOPEN.has(kKey(b.id,i)));return `<details class="book kbk" data-kbi="${b.id}:${bi}"${op?' open':''}><summary>${bl.hd}<span class="muted" style="font-size:13px;margin-inline-start:auto">${bl.sub}${n?` · ${n} âyet`:''}</span></summary><div class="bbody">
+    ${op?kitapRows(b,bl,sel):''}</div></details>`}).join('')}`};
+function kitapRows(b,bl,sel){const T=b.toc;return bl.ix.map(i=>{const e=T[i],R=kitapRefsOf(b,i);return `<div class="kte l${bl.flat?2:e[0]}${i===sel?' on':''}" id="kt${i}"><div class="row" style="gap:8px;align-items:baseline"><span style="flex:1">${e[3]&&i!==bl.ix[0]?`<span class="muted" style="font-size:12.5px">${esc(e[3])} · </span>`:''}${esc(e[1])}${e[4]?`<span class="khn" title="Hadis ${esc(e[4])}">Hadis ${esc(e[4])}</span>`:''}</span>${kBadges(b.id,i)}<button type="button" class="kact${KOPEN.has(kKey(b.id,i))?' on':''}" data-kact="${b.id}:${i}" title="Bu başlığı başka başlıklara ve konulara bağla, not al, topla">🔗 Not · Bağ</button><button type="button" class="kread" data-kread="${b.id}:${e[2]}:${i}" title="${b.pgw?'Word dosyanızda bu başlığı aç':`Kitabı ${e[2]}. sayfada aç`}">📖 s. ${e[2]}</button></div>
       ${KOPEN.has(kKey(b.id,i))?kPanel(b,i):''}
-      ${R.length?`<div class="meta" style="margin:4px 0 2px">${[...new Map(R.map(r=>[r[0]+':'+r[1]+'-'+r[2],r])).values()].map(r=>`<button class="chip" data-go="ayet-${r[0]}-${r[1]}" title="Kitapta s. ${[...new Set(R.filter(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]).map(x=>x[3]))].join(', ')}">${esc(S(r[0]).tr)} ${r[0]}:${r[1]}${r[2]>r[1]?'-'+r[2]:''}</button>`).join('')}</div>`:''}</div>`}).join('')}</div></details>`}).join('')}`};
+      ${R.length?`<div class="meta" style="margin:4px 0 2px">${[...new Map(R.map(r=>[r[0]+':'+r[1]+'-'+r[2],r])).values()].map(r=>`<button class="chip" data-go="ayet-${r[0]}-${r[1]}" title="${r[5]?'Hadis '+[...new Set(R.filter(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]).map(x=>x[5]))].join(', '):'Kitapta s. '+[...new Set(R.filter(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]).map(x=>x[3]))].join(', ')}">${esc(S(r[0]).tr)} ${r[0]}:${r[1]}${r[2]>r[1]?'-'+r[2]:''}</button>`).join('')}</div>`:''}</div>`}).join('')}
 function kitapAyetList(b){const by=new Map();b.refs.forEach(r=>{if(!by.has(r[0]))by.set(r[0],[]);by.get(r[0]).push(r)});
-  return [...by].sort((x,y)=>x[0]-y[0]).map(([s0,L])=>`<div class="card" style="margin:8px 0"><b>${s0}. ${esc(S(s0).tr)}</b> <span class="muted" style="font-size:13px">· ${L.length}</span><div class="meta" style="margin-top:6px">${L.map(r=>`<button class="chip" data-go="ayet-${r[0]}-${r[1]}" title="${esc(kitapPath(b,r[4]))}">${r[0]}:${r[1]}${r[2]>r[1]?'-'+r[2]:''} <span class="muted">s. ${r[3]}</span></button>`).join('')}</div></div>`).join('')}
+  return [...by].sort((x,y)=>x[0]-y[0]).map(([s0,L])=>`<div class="card" style="margin:8px 0"><b>${s0}. ${esc(S(s0).tr)}</b> <span class="muted" style="font-size:13px">· ${L.length}</span><div class="meta" style="margin-top:6px">${L.map(r=>`<button class="chip" data-go="ayet-${r[0]}-${r[1]}" title="${esc(kitapPath(b,r[4]))}">${r[0]}:${r[1]}${r[2]>r[1]?'-'+r[2]:''} <span class="muted">${r[5]?'h. '+r[5]:'s. '+r[3]}</span></button>`).join('')}</div></div>`).join('')}
 function kitapAfter(args){if(args[1]==null)return;const el=document.getElementById('kt'+args[1]);if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),60)}
 function kitapSearch(fq){const out=[];KITAP.forEach(b=>b.toc.forEach((e,i)=>{if(fq(e[1]))out.push([b,i])}));return out}
 loadKitap();
@@ -2315,6 +2371,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-ainew]')){if(aiBusy){try{aiBusy.abort()}catch(x){}aiBusy=null}aiHist=[];aiSaveH();rerender();setTimeout(()=>$('#aiQ')?.focus(),30);return}
   if(e.target.closest('#aiBtn')){const q=$('#q').value.trim();if(q&&AI)aiAsk(q,false);else{tabClick('sor');if(q&&$('#aiQ')){$('#aiQ').value=q;const op=H.stack[H.i]?.opts;if(op)op.aq=q;aiExtSync()}}return}});
 setTimeout(aiInit,0);
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='khIn')return;const b=kitapGet(t.dataset.khb),n=+t.value||0;const op=H.stack[H.i]?.opts;if(op)op.khn=t.value;const r=document.getElementById('khRes');if(r&&b)r.innerHTML=kHadisBox(b,n)});
 // ---------- yazı boyu (A− / A+) ----------
 const FZK='fihrist_fs',FZS=[.8,.9,1,1.1,1.2,1.35,1.5,1.7];
 function fzGet(){const v=parseFloat(localStorage.getItem(FZK)||'1');return FZS.includes(v)?v:1}
@@ -2326,7 +2383,7 @@ function fzStep(d){const i=FZS.indexOf(fzGet());fzApply(FZS[Math.max(0,Math.min(
 $('#fzDn').addEventListener('click',()=>fzStep(-1));$('#fzUp').addEventListener('click',()=>fzStep(1));
 fzApply(fzGet(),false);
 // ---------- sekmeler (her bölüm kendi geçmişiyle) ----------
-const TB={home:'giris',sor:'sor',kuran:'sure-1',risale:'risale',bagli:'bagli',kutuphane:'kutuphane',kitap:'kitap-teblig',eserler:'eserler',incil:'incil',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
+const TB={home:'giris',sor:'sor',kuran:'sure-1',risale:'risale',bagli:'bagli',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',incil:'incil',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
 const TV={giris:'home',sor:'sor',risale:'risale',bagli:'bagli',incil:'incil',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
 let TK='home';const TS={};const FR={bagli:'bagliFr'};let tabT=0;
 function tabOf(route){return TV[parse(route)[0]]||null}
@@ -2461,6 +2518,9 @@ document.addEventListener('click',e=>{
   const ntp=e.target.closest('[data-ntpdf]');if(ntp){ntPdf(ntp.dataset.ntpdf);return}
   const ntm=e.target.closest('[data-ntmv]');if(ntm){ntMove(ntm.dataset.ntmv,+ntm.dataset.d);return}
   const ntcm=e.target.closest('[data-ntcm]');if(ntcm){H.stack[H.i].opts.ntCm=ntcm.dataset.ntcm;rerender();$('#ntCmIn')?.focus();return}
+  const ntu=e.target.closest('[data-nturl]');if(ntu){H.stack[H.i].opts.ntUrl=ntu.dataset.nturl;rerender();$('#ntUrlIn')?.focus();return}
+  const ntus=e.target.closest('[data-nturlsave]');if(ntus){const n=NT.notes.find(x=>x.id===ntus.dataset.nturlsave);if(n){const u=ntUrlNorm($('#ntUrlIn')?.value);if(u===null){toast('Adres geçersiz (https://… ile başlamalı).');return}
+    if(n.url&&n.url!==u){TLMY=TLMY.filter(x=>x.fromNote!==n.id);tlMySave();tlIndex()}if(u){n.url=u;ntTasLink(n)}else delete n.url;ntSave()}H.stack[H.i].opts.ntUrl=null;rerender();return}
   const ntcs=e.target.closest('[data-ntcmsave]');if(ntcs){const n=NT.notes.find(x=>x.id===ntcs.dataset.ntcmsave);if(n){n.cm=($('#ntCmIn')?.value||'').trim();ntSave()}H.stack[H.i].opts.ntCm=null;rerender();return}
   const ntv=e.target.closest('[data-ntvec]');if(ntv){ntToVec(ntv.dataset.ntvec);return}
   const ntd=e.target.closest('[data-ntdel]');if(ntd){const op=H.stack[H.i].opts,id=ntd.dataset.ntdel;if(op.ntdc!==id){op.ntdc=id;toast('Silmek için “Sil”e tekrar basın.');return}NT.notes=NT.notes.filter(n=>n.id!==id);op.ntdc=null;ntSave();rerender();return}
