@@ -315,6 +315,7 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
 .kpn-add{display:flex;flex-direction:column;gap:6px}.kpn-res{display:flex;flex-direction:column;gap:3px}.kpn-pick{text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;cursor:pointer;font:inherit;font-size:14px}.kpn-pick:hover{border-color:#5b6b1f}.kpn-sel{font-size:14px;padding:4px 2px}
 .kmine{margin:8px 0}.kmine-n{white-space:pre-wrap;margin-top:6px;font-size:15px}.kfrow .kfr{flex:1;min-width:0}
 .kread{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--green);border-radius:999px;padding:3px 10px;font:600 13px "Noto Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;min-height:30px}.kread:hover{background:var(--green);color:#fff}
+#pdv{position:fixed;inset:calc(var(--th,64px) + 8px) 8px 8px 8px;z-index:63;display:flex;flex-direction:column;background:var(--paper);border:2px solid #5b6b1f;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);overflow:hidden}#pdv[hidden]{display:none}.pdv-bd{flex:1;overflow:auto;padding:12px;background:#e9e6dc;-webkit-overflow-scrolling:touch}.pdv-pg{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #kr{position:fixed;inset:calc(var(--th,64px) + 8px) 8px 8px 8px;z-index:62;display:flex;flex-direction:column;background:var(--paper);border:2px solid #5b6b1f;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);overflow:hidden}#kr[hidden]{display:none}
 .kr-hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#5b6b1f;color:#fff}.kr-t{font:600 15px "Noto Sans",system-ui,sans-serif;flex:1;min-width:160px}
 .kr-acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#kr .kr-hd .pa-b{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer;min-height:32px}
@@ -1154,8 +1155,8 @@ function kutCard(x,showBook){const del=canVid?`<button class="chip red" data-kde
   const book=showBook?`<span class="chip">${esc(kutBookName(x.book))}</span>`:'';
   const note=x.note?`<div class="knote" title="${esc(x.note)}">${esc(x.note)}</div>`:'';
   if(x.type==='pdf'){const meta=[x.kind==='kendi'?'Kendi çalışmam':'Başka kaynak',x.size?(x.size/1048576).toFixed(1).replace('.',',')+' MB':''].filter(Boolean).join(' · ');
-    const act=x.asset?`<button class="chip" data-kdl="${esc(x.id)}">⬇ İndir</button>`:(/^https:\/\//i.test(x.url||'')?`<a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">PDF'i aç ↗</a>`:'');
-    return `<div class="card vid kut"><span class="vl"><span class="th">📕</span><span style="min-width:0"><span class="vt">${esc(x.title)}</span><br><span class="muted" style="font-size:13px">PDF · ${esc(meta)}</span>${note}</span></span><span class="kact">${book}${act}${del}</span></div>`}
+    const act=x.asset?`<button class="chip" data-kview="${esc(x.id)}" title="PDF'i uygulamanın içinde aç">📖 Oku</button><button class="chip" data-kdl="${esc(x.id)}">⬇ İndir</button>`:(/^https:\/\//i.test(x.url||'')?`<a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">PDF'i aç ↗</a>`:'');
+    return `<div class="card vid kut"><span class="vl"${x.asset?` data-kview="${esc(x.id)}" style="cursor:pointer" title="PDF'i aç"`:''}><span class="th">📕</span><span style="min-width:0"><span class="vt">${esc(x.title)}</span><br><span class="muted" style="font-size:13px">PDF · ${esc(meta)}</span>${note}</span></span><span class="kact">${book}${act}${del}</span></div>`}
   const ok=/^https:\/\//i.test(x.url||'');const id=ytId(x.url||'');let host='';try{host=new URL(x.url).hostname.replace(/^www\./,'')}catch(e){}
   const body=`<span class="th">${id?'▶':'🔗'}${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span style="min-width:0"><span class="vt">${esc(x.title)}</span><br><span class="muted" style="font-size:13px">${x.type==='video'?'Video':'Bağlantı'}${x.speaker?' · '+esc(x.speaker):''}${host?' · '+esc(host):''}</span>${note}</span>`;
   return `<div class="card vid kut">${ok?`<a class="vl" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${body}</a>`:`<span class="vl">${body}</span>`}<span class="kact">${book}${del}</span></div>`}
@@ -1200,8 +1201,25 @@ async function kutDel(id){const op=H.stack[H.i].opts;if(op.kconfirm!==id){op.kco
   try{if(x.base){const hid='h'+id;await db.collection('kutuphane').doc(hid).set({hide:true,ref:id,created:Date.now()});kutDb.push({id:hid,hide:true,ref:id})}
     else{await db.collection('kutuphane').doc(id).delete();kutDb=kutDb.filter(d=>d.id!==id);if(x.asset){try{const a=await getAssets();a&&await a.delete(x.asset)}catch(e){}}}}catch(e){toast('Silinemedi: '+(e.message||e));return}
   kutBuild();op.kconfirm=null;const y=window.scrollY;render();window.scrollTo(0,y)}
+const kutSrc=x=>window.claude?'/_blob/'+x.asset:'kut/'+x.asset+'.pdf';
 async function kutDownload(id){const x=kutItems.find(y=>y.id===id);if(!x||!x.asset)return;toast('PDF hazırlanıyor…');
-  try{const r=await fetch('/_blob/'+x.asset);if(!r.ok)throw new Error(r.status);await saveBlob(x.fname||x.title+'.pdf',await r.blob())}catch(e){toast('PDF alınamadı.')}}
+  try{const r=await fetch(kutSrc(x));if(!r.ok||!/pdf|octet/i.test(r.headers.get('content-type')||'pdf'))throw new Error(r.status);if(!r.ok)throw new Error(r.status);await saveBlob(x.fname||x.title+'.pdf',await r.blob())}catch(e){toast('PDF alınamadı.')}}
+
+// ---------- PDF görüntüleyici (Kütüphane) ----------
+const PDV={doc:null,z:1,x:null,tok:0};
+function pdvEl(){let el=document.getElementById('pdv');if(el)return el;el=document.createElement('section');el.id='pdv';el.setAttribute('role','dialog');el.setAttribute('aria-label','PDF görüntüleyici');
+  el.innerHTML=`<div class="kr-hd"><b class="kr-t pdv-t"></b><span class="kr-acts"><button type="button" class="pa-b" data-pdvz="-1" title="Küçült">−</button><span class="pdv-zl" style="min-width:44px;text-align:center;font:600 13px 'Noto Sans',sans-serif"></span><button type="button" class="pa-b" data-pdvz="1" title="Büyüt">+</button><button type="button" class="pa-b" data-pdvdl title="İndir">⬇</button><button type="button" class="pa-b" data-pdvx title="Kapat">✕</button></span></div><div class="pdv-bd"></div>`;
+  document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target.closest('[data-pdvx]')){pdvClose();return}const z=e.target.closest('[data-pdvz]');if(z){PDV.z=Math.min(4,Math.max(.5,+(PDV.z+(+z.dataset.pdvz)*.25).toFixed(2)));pdvRender();return}if(e.target.closest('[data-pdvdl]')&&PDV.x){kutDownload(PDV.x.id)}});return el}
+function pdvClose(){const el=document.getElementById('pdv');if(el)el.hidden=true;PDV.tok++;if(PDV.doc){try{PDV.doc.destroy()}catch(e){}PDV.doc=null}}
+async function kutView(id){const x=kutItems.find(y=>y.id===id);if(!x||!x.asset)return;const el=pdvEl();el.hidden=false;PDV.x=x;PDV.z=1;el.querySelector('.pdv-t').textContent=x.title||'PDF';const bd=el.querySelector('.pdv-bd');bd.innerHTML='<p class="muted" style="padding:18px">PDF açılıyor…</p>';
+  const tok=++PDV.tok;try{await krLoadLib();const r=await fetch(kutSrc(x));if(!r.ok)throw new Error('HTTP '+r.status);const buf=await r.arrayBuffer();if(tok!==PDV.tok)return;
+    PDV.doc=await window.pdfjsLib.getDocument({data:buf}).promise;if(tok!==PDV.tok)return;await pdvRender()}catch(e){if(tok===PDV.tok)bd.innerHTML=`<p class="muted" style="padding:18px">PDF açılamadı (${esc(String(e.message||e))}). “⬇” ile indirmeyi deneyin.</p>`}}
+async function pdvRender(){const el=document.getElementById('pdv');if(!el||!PDV.doc)return;const bd=el.querySelector('.pdv-bd');el.querySelector('.pdv-zl').textContent=Math.round(PDV.z*100)+'%';const tok=++PDV.tok;
+  const W=Math.max(200,bd.clientWidth-24)*PDV.z,dpr=Math.min(3,window.devicePixelRatio||1);const top=bd.scrollTop/(bd.scrollHeight||1);bd.innerHTML='';
+  for(let n=1;n<=PDV.doc.numPages;n++){const pg=await PDV.doc.getPage(n);if(tok!==PDV.tok)return;const v0=pg.getViewport({scale:1}),sc=W/v0.width,v=pg.getViewport({scale:sc*dpr});
+    const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v.width/dpr)+'px';c.style.height=Math.floor(v.height/dpr)+'px';c.className='pdv-pg';bd.appendChild(c);
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(n===1&&top)bd.scrollTop=top*bd.scrollHeight}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.getElementById('pdv');if(el&&!el.hidden){pdvClose();e.stopPropagation()}}},true);
 
 // ---------- âyet paylaşma ----------
 const APP_URL='https://claude.ai/artifact/Bp39UKYxoFPj77mfuiJLmM';
@@ -2613,6 +2631,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-ksave]')){kutSave();return}
   const kdel=e.target.closest('[data-kdel]');if(kdel){kutDel(kdel.dataset.kdel);return}
   const kdl=e.target.closest('[data-kdl]');if(kdl){kutDownload(kdl.dataset.kdl);return}
+  const kvw=e.target.closest('[data-kview]');if(kvw){kutView(kvw.dataset.kview);return}
   const kpa=e.target.closest('[data-kpadd],[data-kptab]');if(kpa){H.stack[H.i].opts.kpAdd=kpa.dataset.kpadd||kpa.dataset.kptab;const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(e.target.closest('[data-kpcancel]')){H.stack[H.i].opts.kpAdd=false;const y=window.scrollY;render();window.scrollTo(0,y);return}
   const kps=e.target.closest('[data-kpsave]');if(kps){saveKpay(+kps.dataset.kpsave);return}
