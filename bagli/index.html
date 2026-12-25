@@ -47,6 +47,7 @@ body.menu-off header{display:none}
 body.menu-off .topbar{padding-top:6px;padding-bottom:6px}
 body.menu-off #menuTg{margin-left:auto}
 .wtz{zoom:var(--tz,1)}.wa .tz{font-weight:700;min-width:34px}.wa .tz:disabled{opacity:.4;cursor:default}
+.quote .pbr{display:block;height:.55em}.quote .pin{display:inline-block;width:1.3em}
 </style>
 </head>
 <body>
@@ -476,7 +477,7 @@ async function openWin(id,ty){
   const where=`${n.addr}${n.sub?' · '+n.sub:''}`;
   el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa">${PAR()?`<button class="nt" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button>`:''}<button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍</button>${PAR()?`<button class="pg" title="Sayfada aç: bu taşın tam sayfası (Taşlar sekmesinde)" aria-label="Sayfada aç">↗ Sayfa</button>`:''}<button class="tz" data-tz="-1" title="Metni küçült (bütün pencerelerde)" aria-label="Metni küçült">A−</button><button class="tz" data-tz="1" title="Metni büyüt (bütün pencerelerde)" aria-label="Metni büyüt">A+</button><button class="mp_" title="Bu taşı haritada göster" aria-label="Haritada göster">⌖</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
   <div class="wfind" hidden><input class="fin" type="search" placeholder="Bu pencerede kelime ara… (Enter: sonraki)" aria-label="Bu pencerede kelime ara" autocomplete="off"><span class="fcnt" aria-live="polite"></span><button class="fb" data-fd="-1" title="Önceki" aria-label="Önceki">▲</button><button class="fb" data-fd="1" title="Sonraki" aria-label="Sonraki">▼</button><button class="fb" data-fx="1" title="Aramayı kapat" aria-label="Aramayı kapat">✕</button></div>
-  <div class="wb"><div class="wtz"><p class="meta">${esc(n.id)} · ${esc(where)}</p><p class="quote">${esc(n.quote)}</p>${(n.notes||[]).map(x=>`<p class="note0">${esc(x)}</p>`).join('')}<div class="lks"></div></div></div>
+  <div class="wb"><div class="wtz"><p class="meta">${esc(n.id)} · ${esc(where)}</p><p class="quote">${esc(qv(n))}</p>${(n.notes||[]).map(x=>`<p class="note0">${esc(x)}</p>`).join('')}<div class="lks"></div></div></div>
   <button type="button" class="wftg" title="Düğmeleri ve not alanını aç / kapat"></button>
   <div class="wf">
     <div class="tools"><button class="col" aria-pressed="${!!v.c}">${v.c?'✓ Toplandı':'Topla'}</button><span class="seg" role="group" aria-label="Yol">${SIDES.map(([s,l])=>`<button data-s="${s}" aria-pressed="${(v.s||'M')===s}">${l}</button>`).join('')}</span><span class="saved"></span></div>
@@ -488,7 +489,7 @@ async function openWin(id,ty){
       <input class="an" placeholder="Bağın gerekçesi (isteğe bağlı)" aria-label="Bağın gerekçesi"><button class="btn sm solid asave" style="border-color:${c};background:${c}">Bağı kaydet</button> <span class="saved amsg"></span></div>
   </div>`;
   el.querySelector('textarea').value=v.n||'';
-  wins.appendChild(el); W[id]={el,c,target:null,q:'',hits:0,fi:-1,no:Object.values(W).reduce((m,x)=>Math.max(m,x.no||0),0)+1};
+  wins.appendChild(el); W[id]={el,c,target:null,q:'',hits:0,fi:-1,no:Object.values(W).reduce((m,x)=>Math.max(m,x.no||0),0)+1}; try{paraDom(el.querySelector('.quote'),qv(N[id]))}catch(e){}
   const fin=el.querySelector('.fin'); let fT=null;
   fin.addEventListener('input',()=>{ clearTimeout(fT); fT=setTimeout(()=>{ W[id].q=fin.value; fApply(id,true); },180); });
   fin.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(fT); if(W[id].q!==fin.value){ W[id].q=fin.value; fApply(id,true); } else fGo(id,e.shiftKey?-1:1); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fClose(id); } }); ORDER.push(id); fillWin(id); layoutWins(); el.querySelector('.cl').focus({preventScroll:true});
@@ -513,7 +514,7 @@ async function openWin(id,ty){
   el.addEventListener('click',e=>{
     const tzb=e.target.closest('[data-tz]'); if(tzb){ tzStep(+tzb.dataset.tz); return; }
     if(e.target.closest('.fd')){ fOpen(id); return; }
-    if(e.target.closest('.nt')){ const P=PAR(); if(!P) return; const n=N[id]||{}; const T=P.bgTas(id); const sl=getSelection(); const st=sl&&!sl.isCollapsed&&el.querySelector('.wb').contains(sl.anchorNode)?String(sl).replace(/\s+/g,' ').trim():''; const tx=st.length>=3?st:String(n.quote||'').replace(/\s+/g,' ').trim(); P.ntDialog(tx,null,T?{src:T.src,go:T.go}:{src:`${n.addr||id}${n.sub?' · '+n.sub:''}`,go:''}); return; }
+    if(e.target.closest('.nt')){ const P=PAR(); if(!P) return; const n=N[id]||{}; const T=P.bgTas(id); const sl=getSelection(); const st=sl&&!sl.isCollapsed&&el.querySelector('.wb').contains(sl.anchorNode)?String(sl).replace(/\s+/g,' ').trim():''; const tx=st.length>=3?st:String(qv(n)||'').replace(/\s+/g,' ').trim(); P.ntDialog(tx,null,T?{src:T.src,go:T.go}:{src:`${n.addr||id}${n.sub?' · '+n.sub:''}`,go:''}); return; }
     if(e.target.closest('.pg')){ const P=PAR(); if(!P) return; const T=P.bgTas(id); if(!T){ P.toast&&P.toast('Bu taşın sayfası bulunamadı.'); return; } P.go(T.go); return; }
     const fd=e.target.closest('[data-fd]'); if(fd){ fGo(id,+fd.dataset.fd); return; }
     if(e.target.closest('[data-fx]')){ fClose(id); return; }
@@ -547,7 +548,7 @@ function fillWin(id){
   el.querySelectorAll('.seg [data-s]').forEach(x=>x.setAttribute('aria-pressed',(v.s||'M')===x.dataset.s));
   el.querySelector('.ibare').textContent=v.c?(v.x==='*'?'İbare: taşın tamamı (haritada en çok 900 harf)':v.x?'İbare: '+v.x:'İbare: metnin baş kısmı. Başka bir yeri almak için metinde işaretleyip “Seçili metni ibare yap”a dokunun.'):'';
   const ta=el.querySelector('textarea'); if(document.activeElement!==ta&&ta.value!==(v.n||'')) ta.value=v.n||'';
-  const qe=el.querySelector('.quote'), n=N[id]; if(qe&&n){ const hk=JSON.stringify(v.h||[]); if(qe.dataset.hk!==hk){ qe.dataset.hk=hk; qe.innerHTML=quoteHTML(n.quote,v.h); } }
+  const qe=el.querySelector('.quote'), n=N[id]; if(qe&&n){ const hk=JSON.stringify(v.h||[]); if(qe.dataset.hk!==hk){ qe.dataset.hk=hk; qe.innerHTML=quoteHTML(qv(n),v.h); paraDom(qe,qv(n)); } }
   el.querySelector('.lks').innerHTML=linksHtml(id);
   if(w.q) fApply(id,false);
 }
@@ -597,7 +598,7 @@ function hlHide(){ hlpal.classList.remove('open'); hlSel=null; }
 let hlT=null; document.addEventListener('selectionchange',()=>{ clearTimeout(hlT); hlT=setTimeout(hlCheck,180); });
 hlpal.addEventListener('pointerdown',e=>e.preventDefault());
 hlpal.addEventListener('click',e=>{ const b=e.target.closest('[data-hc]'); if(!b||!hlSel) return; const {id,s,e:en}=hlSel, c=+b.dataset.hc;
-  let h=hlCut((notes[id]||{}).h,s,en); if(c>=0) h.push({s,e:en,c}); const qq=N[id]?N[id].quote:''; h=hlNorm(h).map(r=>({s:r.s,e:r.e,c:r.c,tx:qq.slice(r.s,r.e)}));
+  let h=hlCut((notes[id]||{}).h,s,en); if(c>=0) h.push({s,e:en,c}); const qq=N[id]?qv(N[id]):''; h=hlNorm(h).map(r=>({s:r.s,e:r.e,c:r.c,tx:qq.slice(r.s,r.e)}));
   updNote(id,{h}); getSelection().removeAllRanges(); hlHide(); fillWin(id); renderList(); });
 addEventListener('scroll',()=>{ if(hlpal.classList.contains('open')) hlCheck(); },{passive:true,capture:true});
 function front(id){ const w=W[id]; if(!w||mobile()) return; ORDER.forEach((x,k)=>{ if(W[x]) W[x].el.style.zIndex=45+k; }); w.el.style.zIndex=58; }
@@ -620,6 +621,44 @@ let hbRaf=0; addEventListener('scroll',()=>{ if(hbRaf) return; hbRaf=requestAnim
 function setTb(){ document.documentElement.style.setProperty('--tb',document.getElementById('topbar').offsetHeight+'px'); }
 setTb(); addEventListener('resize',setTb);
 // ilk pencere en solda, her yenisi bir öncekinin sağında, yan yana; sığmayan eskiler soldaki yığına gider
+const PARA_KEY='fihrist_para';
+function paraOn(){try{return localStorage.getItem(PARA_KEY)!=='0'}catch(e){return true}}
+const PARA_ORD=/^(?:[A-ZÇĞİÖŞÜÂÎÛ][a-zçğıöşüâîû’']{0,14}(?:inci|ıncı|uncu|üncü)|Evvelâ|Evvela|Sâniyen|Saniyen|Sâlisen|Salisen|Râbian|Rabian|Hâmisen|Hamisen)\b/;
+const PARA_LEAD=/^(?:Elhâsıl|Elhasıl|Hâsılı|Hasılı|Elhâsıl-ı kelâm|Hülâsa|Hulâsa|Ezcümle|Elcevab|El-cevab|Elcevap|Cevab|Cevap|Sual|Su’al|S:|C:|Evet[,:]|Ey\s|İşte|Hâşiye|Haşiye|Not:|Şöyle ki|Mukaddime|Hâtime|Hatime|Zeyl|Tenbih|İhtar|Mesele:|Nükte:|Netice|Fâide|Faide)/;
+function paraCuts(t){const cuts=[];if(!t||t.length<380)return{cuts,leads:[]};
+  const leads=[];const open='[(“«‘',close='])”»’';let depth=0,last=0;
+  const leadAt=p=>{const head=t.slice(p,p+70);const m=head.match(PARA_ORD)||head.match(PARA_LEAD);if(!m)return 0;const c=head.indexOf(':');const end=c>0&&c<60&&!/[.!?]/.test(head.slice(0,c))?c+1:m[0].trimEnd().length;return end};
+  { const l0=leadAt(0);if(l0)leads.push([0,l0]) }
+  for(let k=0;k<t.length;k++){const ch=t[k];
+    if(open.includes(ch)&&!(ch==='‘'&&/\w/.test(t[k-1]||'')))depth++;else if(close.includes(ch)&&depth>0&&!(ch==='’'&&/\w/.test(t[k+1]||'')))depth--;
+    if(ch==='\n'){let p=k+1;while(p<t.length&&/\s/.test(t[p]))p++;if(p<t.length&&p-last>20){cuts.push(p);last=p;const l=leadAt(p);if(l)leads.push([p,l])}continue}
+    if(depth>0||!/[.!?:…]/.test(ch))continue;
+    let q=k+1;while(q<t.length&&/[”»’)\]"']/.test(t[q]))q++;if(q>=t.length||!/\s/.test(t[q]))continue;
+    let p=q;while(p<t.length&&/\s/.test(t[p]))p++;if(p>=t.length)break;
+    const nx=t[p];if(!/[A-ZÇĞİÖŞÜÂÎÛ“«\[(]/.test(nx))continue;if(/^(?:\([^()\n]{1,90}\) )?[^\n.!?()]{1,45}? - \d{1,4}(?=\n|$)/.test(t.slice(p,p+150)))continue;
+    const since=p-last,rest=t.length-p,l=leadAt(p);
+    if(l&&since>=70&&rest>=40){cuts.push(p);leads.push([p,l]);last=p;continue}
+    if(ch!==':'&&since>=560&&rest>=160){cuts.push(p);last=p}}
+  return{cuts,leads}}
+
+// ---------- düzenleyici notlarını gizleme (yalnız görünüm; veri olduğu gibi durur) ----------
+const EDN_KEY='fihrist_ednot';
+function edShow(){return false}
+const ED_KEEP=/Kardeşiniz S\s?a\s?i\s?d|^Not: Bu Müdafaa ve temyiz lâyihası/;
+function edRanges(t){const r=[];if(!t||t.indexOf('Not:')<0)return r;const st=[];let k=-1;
+  while((k=t.indexOf('Not:',k+1))>=0){if(k===0||/[\s.»”)\]]/.test(t[k-1]))st.push(k)}
+  for(let j=0;j<st.length;j++){const a=st[j],b=j+1<st.length?st[j+1]:t.length;if(!ED_KEEP.test(t.slice(a,b)))r.push([a,b])}return r}
+function noteText(t){t=String(t??'');if(edShow())return t;const r=edRanges(t);if(!r.length)return t;let o='',p=0;for(const [a,b] of r){o+=t.slice(p,a);p=b}return (o+t.slice(p)).replace(/\s+$/,'')}
+const qv=n=>noteText(n&&n.quote);
+function paraDom(qe,text){if(!qe)return;qe.querySelectorAll('.pbr,.pin').forEach(x=>x.remove());qe.normalize();if(!paraOn())return;const {cuts}=paraCuts(String(text||''));if(!cuts.length)return;
+  const tw=document.createTreeWalker(qe,NodeFilter.SHOW_TEXT);const nodes=[];let acc=0;while(tw.nextNode()){const n=tw.currentNode;nodes.push([n,acc]);acc+=n.nodeValue.length}
+  for(let c=cuts.length-1;c>=0;c--){const off=cuts[c];let k=nodes.length-1;while(k>0&&nodes[k][1]>off)k--;const [n,st]=nodes[k];const local=off-st;if(local<0||local>n.nodeValue.length)continue;
+    const after=local<n.nodeValue.length?n.splitText(local):null;const br=document.createElement('span');br.className='pbr';const pin=document.createElement('span');pin.className='pin';
+    const par=n.parentNode;if(after)par.insertBefore(br,after);else par.insertBefore(br,n.nextSibling);br.after(pin)}}
+window.paraRefresh=()=>{for(const id of Object.keys(W)){const w=W[id];if(!w||!w.el)continue;paraDom(w.el.querySelector('.quote'),qv(N[id]))}};
+window.edRefresh=()=>{for(const id of Object.keys(W)){const w=W[id],n=N[id];if(!w||!w.el||!n)continue;const qe=w.el.querySelector('.quote');if(!qe)continue;const v=(typeof notes!=='undefined'&&notes[id])||{};qe.innerHTML=quoteHTML(qv(n),v.h);qe.dataset.hk=JSON.stringify(v.h||[]);paraDom(qe,qv(n))}};
+addEventListener('storage',e=>{if(e.key===EDN_KEY)window.edRefresh()});
+addEventListener('storage',e=>{if(e.key===PARA_KEY)window.paraRefresh()});
 function winNo(w){ const h=w.el.querySelector('.wh'); if(!h) return; let b=h.querySelector('.wno'); if(!b){ b=document.createElement('span'); b.className='wno'; b.setAttribute('aria-hidden','true'); h.prepend(b); } b.textContent=w.no+'. pencere'; w.el.setAttribute('aria-label',w.no+'. pencere'); }
 function layoutWins(){
   setHb(); ORDER=ORDER.filter(x=>W[x]); const n=ORDER.length;
@@ -693,12 +732,12 @@ function renderList(){
   $('#colh').textContent=`Toplananlar ve notlar (${L.length})`;
   if(!L.length){ box.innerHTML='<p class="empty">Henüz toplanan taş ya da not yok.</p>'; return; }
   const sideL={L:'Sol',M:'Orta',R:'Sağ'};
-  box.innerHTML=L.map(([id,v])=>{const t=IDX.tas[id];return `<button class="item" data-go="${esc(id)}" style="--c:${W[id]?W[id].c:(v.s==='L'?'#B4473F':v.s==='R'?'#2E8754':'var(--navy)')}"><b>${v.c?'● ':''}${esc(id)} · ${esc(short(t[0]))}${v.c?' · '+sideL[v.s||'M']:''}${hlDots(v)}</b><small>${esc(v.n?v.n.slice(0,220):(v.h&&v.h.length&&N[id])?hlTexts(N[id].quote,v.h).map(x=>x[1]).join(' … ').slice(0,200):((v.x&&v.x!=='*')?v.x:t[1]).slice(0,140))}</small></button>`;}).join('');
+  box.innerHTML=L.map(([id,v])=>{const t=IDX.tas[id];return `<button class="item" data-go="${esc(id)}" style="--c:${W[id]?W[id].c:(v.s==='L'?'#B4473F':v.s==='R'?'#2E8754':'var(--navy)')}"><b>${v.c?'● ':''}${esc(id)} · ${esc(short(t[0]))}${v.c?' · '+sideL[v.s||'M']:''}${hlDots(v)}</b><small>${esc(v.n?v.n.slice(0,220):(v.h&&v.h.length&&N[id])?hlTexts(qv(N[id]),v.h).map(x=>x[1]).join(' … ').slice(0,200):((v.x&&v.x!=='*')?v.x:t[1]).slice(0,140))}</small></button>`;}).join('');
 }
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(b.dataset.go);});
 async function exportText(){
   const L=ordered(); const parts=['# Bağlı taşlar · Toplananlar, notlar, bağlar ve yollar\n'];
-  for(const [id,v] of L){ const n=await ensureNode(id); if(!n) continue; parts.push(`## ${id} · ${n.addr}${v.c?' · toplandı ('+({L:'Sol · Menfi',M:'Orta',R:'Sağ · Müspet'})[v.s||'M']+')':''}\n\n${n.title}\n\n> ${((v.x&&v.x!=='*')?v.x:n.quote).replace(/\n/g,'\n> ')}\n\n${v.h&&v.h.length?'**İşaretler:**\n'+hlTexts(n.quote,v.h).map(([c,t])=>'- ('+HLN[c]+') '+t).join('\n')+'\n\n':''}${v.n?'**Not:** '+v.n+'\n':''}`); }
+  for(const [id,v] of L){ const n=await ensureNode(id); if(!n) continue; parts.push(`## ${id} · ${n.addr}${v.c?' · toplandı ('+({L:'Sol · Menfi',M:'Orta',R:'Sağ · Müspet'})[v.s||'M']+')':''}\n\n${n.title}\n\n> ${((v.x&&v.x!=='*')?v.x:qv(n)).replace(/\n/g,'\n> ')}\n\n${v.h&&v.h.length?'**İşaretler:**\n'+hlTexts(n.quote,v.h).map(([c,t])=>'- ('+HLN[c]+') '+t).join('\n')+'\n\n':''}${v.n?'**Not:** '+v.n+'\n':''}`); }
   const ml=myEdges(); if(ml.length){ parts.push('\n## Benim bağlarım\n'); ml.forEach(e=>{const a=IDX.tas[e.s]||[''],b=IDX.tas[e.t]||[''];parts.push(`- ${e.s} (${short(a[0])}) → ${e.t} (${short(b[0])}) · ${e.sub}${e.note?' · '+e.note:''}`);}); }
   const pl=Object.values(paths); if(pl.length){ parts.push('\n## Okuma yollarım\n'); pl.forEach(p=>parts.push(`- **${p.name}:** ${(p.ids||[]).join(' → ')}`)); }
   return parts.join('\n');
@@ -714,7 +753,7 @@ function defIb(q){ q=String(q||''); if(q.length<=340) return q; const cut=q.slic
 const capIb=t=>t.length>900?t.slice(0,t.lastIndexOf(' ',890))+' …':t;
 async function mmItems(){
   const L=ordered().filter(([id,v])=>v.c); const out=[];
-  for(const [id,v] of L){ const n=await ensureNode(id); if(!n) continue; out.push({id,s:v.s||'M',text:capIb(v.x==='*'?n.quote:(v.x||defIb(n.quote))),ref:short(n.addr)}); }
+  for(const [id,v] of L){ const n=await ensureNode(id); if(!n) continue; out.push({id,s:v.s||'M',text:capIb(v.x==='*'?qv(n):(v.x||defIb(qv(n)))),ref:short(n.addr)}); }
   return out;
 }
 function mmRows(items){
