@@ -34,6 +34,13 @@ main.side-off #side>:not(#sideTg){display:none}
 main.side-off #sideTg{float:none;margin:0 auto;display:block;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 6px;white-space:nowrap}
 @media (max-width:980px){main.side-off{grid-template-columns:1fr}main.side-off #side{padding:8px 16px}main.side-off #sideTg{writing-mode:horizontal-tb;transform:none;margin:0}}
 .wh{position:relative;padding-top:22px!important}.wno{position:absolute;top:4px;left:12px;font:700 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}
+.wftg{display:block;width:100%;border:0;border-top:2px solid var(--c);background:var(--bg);color:var(--ink);font:600 12.5px Inter,system-ui,sans-serif;padding:5px 10px;cursor:pointer;text-align:center;min-height:30px}
+.wftg::after{content:'▾ Düğmeleri gizle'}
+.wftg:hover{background:var(--panel)}
+.wftg+.wf{border-top:0}
+body.wf-off .win .wf{display:none}
+body.wf-off .wftg::after{content:'▴ Topla · Yol · Not · Bağ ekle'}
+.win.min .wftg{display:none}
 </style>
 </head>
 <body>
@@ -462,6 +469,7 @@ async function openWin(id,ty){
   el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa"><button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍 Ara</button><button class="mp_" title="Bu taşın haritasına git">⌖ Harita</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
   <div class="wfind" hidden><input class="fin" type="search" placeholder="Bu pencerede kelime ara… (Enter: sonraki)" aria-label="Bu pencerede kelime ara" autocomplete="off"><span class="fcnt" aria-live="polite"></span><button class="fb" data-fd="-1" title="Önceki" aria-label="Önceki">▲</button><button class="fb" data-fd="1" title="Sonraki" aria-label="Sonraki">▼</button><button class="fb" data-fx="1" title="Aramayı kapat" aria-label="Aramayı kapat">✕</button></div>
   <div class="wb"><p class="meta">${esc(n.id)} · ${esc(where)}</p><p class="quote">${esc(n.quote)}</p>${(n.notes||[]).map(x=>`<p class="note0">${esc(x)}</p>`).join('')}<div class="lks"></div></div>
+  <button type="button" class="wftg" title="Düğmeleri ve not alanını aç / kapat"></button>
   <div class="wf">
     <div class="tools"><button class="col" aria-pressed="${!!v.c}">${v.c?'✓ Toplandı':'Topla'}</button><span class="seg" role="group" aria-label="Yol">${SIDES.map(([s,l])=>`<button data-s="${s}" aria-pressed="${(v.s||'M')===s}">${l}</button>`).join('')}</span><span class="saved"></span></div>
     <div class="tools"><button class="addl" data-x="sel">Seçili metni ibare yap</button><button class="addl" data-x="all">Tamamını al</button><button class="addl" data-x="add">Bağ ekle</button></div>
@@ -780,6 +788,11 @@ addEventListener('hashchange',()=>{ const k=location.hash.slice(1); if(IDX&&IDX.
     if(save)try{localStorage.setItem('bagli_side_off',off?'1':'0')}catch(e){}setTimeout(()=>dispatchEvent(new Event('resize')),280)};
   let off=false;try{off=localStorage.getItem('bagli_side_off')==='1'}catch(e){}set(off,false);
   b.addEventListener('click',()=>set(!m.classList.contains('side-off'),true))})();
+</script>
+<script>
+(function(){const K='bagli_wf_off';const set=(off,save)=>{document.body.classList.toggle('wf-off',off);document.querySelectorAll('.wftg').forEach(b=>b.setAttribute('aria-expanded',String(!off)));if(save)try{localStorage.setItem(K,off?'1':'0')}catch(e){}};
+  let off=false;try{off=localStorage.getItem(K)==='1'}catch(e){}set(off,false);
+  document.addEventListener('click',e=>{const b=e.target.closest('.wftg');if(!b)return;e.stopPropagation();set(!document.body.classList.contains('wf-off'),true)},true)})();
 </script>
 </body>
 </html>
