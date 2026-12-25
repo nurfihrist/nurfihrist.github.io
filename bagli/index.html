@@ -264,6 +264,7 @@ let notes={}, mylinks={}, paths={};
 let db=null, uid=null;
 const tr=s=>String(s).toLocaleLowerCase('tr');
 const CL=()=>{ if(window.claude&&window.claude.use) return window.claude; try{ if(window.parent!==window&&window.parent.claude&&window.parent.claude.use) return window.parent.claude; }catch(e){} return null; };
+const PAR=()=>{ try{ const P=window.parent; return P!==window&&typeof P.ntDialog==='function'&&typeof P.go==='function'&&typeof P.bgTas==='function'?P:null; }catch(e){ return null; } };
 const EMB=(()=>{try{return window.parent!==window&&!!window.parent.document.getElementById('bagliFr');}catch(e){return false;}})();
 
 /* ================= storage ================= */
@@ -466,7 +467,7 @@ async function openWin(id,ty){
   const el=document.createElement('section'); el.className='win'; el.style.setProperty('--c',c); el.setAttribute('role','dialog');
   const v=notes[id]||{};
   const where=`${n.addr}${n.sub?' · '+n.sub:''}`;
-  el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa"><button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍 Ara</button><button class="mp_" title="Bu taşın haritasına git">⌖ Harita</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
+  el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa">${PAR()?`<button class="nt" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button>`:''}<button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍</button>${PAR()?`<button class="pg" title="Sayfada aç: bu taşın tam sayfası (Taşlar sekmesinde)" aria-label="Sayfada aç">↗ Sayfa</button>`:''}<button class="mp_" title="Bu taşı haritada göster" aria-label="Haritada göster">⌖</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
   <div class="wfind" hidden><input class="fin" type="search" placeholder="Bu pencerede kelime ara… (Enter: sonraki)" aria-label="Bu pencerede kelime ara" autocomplete="off"><span class="fcnt" aria-live="polite"></span><button class="fb" data-fd="-1" title="Önceki" aria-label="Önceki">▲</button><button class="fb" data-fd="1" title="Sonraki" aria-label="Sonraki">▼</button><button class="fb" data-fx="1" title="Aramayı kapat" aria-label="Aramayı kapat">✕</button></div>
   <div class="wb"><p class="meta">${esc(n.id)} · ${esc(where)}</p><p class="quote">${esc(n.quote)}</p>${(n.notes||[]).map(x=>`<p class="note0">${esc(x)}</p>`).join('')}<div class="lks"></div></div>
   <button type="button" class="wftg" title="Düğmeleri ve not alanını aç / kapat"></button>
@@ -504,6 +505,8 @@ async function openWin(id,ty){
   el.querySelector('textarea').addEventListener('input',e=>{ markSaved(id,'Yazılıyor…'); upd({n:e.target.value}); renderList(); clearTimeout(W[id].dt); W[id].dt=setTimeout(draw,500); });
   el.addEventListener('click',e=>{
     if(e.target.closest('.fd')){ fOpen(id); return; }
+    if(e.target.closest('.nt')){ const P=PAR(); if(!P) return; const n=N[id]||{}; const T=P.bgTas(id); const sl=getSelection(); const st=sl&&!sl.isCollapsed&&el.querySelector('.wb').contains(sl.anchorNode)?String(sl).replace(/\s+/g,' ').trim():''; const tx=st.length>=3?st:String(n.quote||'').replace(/\s+/g,' ').trim(); P.ntDialog(tx,null,T?{src:T.src,go:T.go}:{src:`${n.addr||id}${n.sub?' · '+n.sub:''}`,go:''}); return; }
+    if(e.target.closest('.pg')){ const P=PAR(); if(!P) return; const T=P.bgTas(id); if(!T){ P.toast&&P.toast('Bu taşın sayfası bulunamadı.'); return; } P.go(T.go); return; }
     const fd=e.target.closest('[data-fd]'); if(fd){ fGo(id,+fd.dataset.fd); return; }
     if(e.target.closest('[data-fx]')){ fClose(id); return; }
     const x=e.target.closest('[data-x]');

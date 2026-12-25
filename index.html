@@ -1791,6 +1791,7 @@ function paneSrc(p){if(p.t.k==='i')return{src:(IN.m?inLab(p.t.r):p.t.r)+' (Luthe
 function paneWhole(p){if(p.t.k==='i')return IN.m?inTxt(p.t.r):'';if(p.t.k==='a'){const{s:su,a}=p.t;return D.meal[su-1][a-1]}const F=tasTxt(p.t.i);return (F?F.tx:D.stones[p.t.i].x).replace(/\s+/g,' ').trim()}
 // --- not alma penceresi ---
 let ntDraft=null;
+function bgTas(id){const i=(D.stones||[]).findIndex(x=>x.id===id);if(i<0)return null;const st=D.stones[i];return{i,src:`${st.ad}${st.se?' · '+st.se:''}`,go:'tas-'+i}}
 function ntDialog(tx,p,src){const so=src||paneSrc(p);ntDraft={...so};LNSEL=[];LNNOTE=null;document.getElementById('ntModal')?.remove();const has=NT.topics.length,cur=NT.cur&&NT.topics.find(t=>t.id===NT.cur)?NT.cur:(NT.topics[0]?.id||'');
   const d=document.createElement('div');d.id='ntModal';d.className='ntm-bg';
   d.innerHTML=`<div class="ntm" role="dialog" aria-label="Not al"><div class="ntm-h">📝 Not al</div>
