@@ -41,6 +41,11 @@ main.side-off #sideTg{float:none;margin:0 auto;display:block;writing-mode:vertic
 body.wf-off .win .wf{display:none}
 body.wf-off .wftg::after{content:'▴ Topla · Yol · Not · Bağ ekle'}
 .win.min .wftg{display:none}
+#menuTg{min-height:36px;padding:4px 12px;font-size:13.5px}
+body.menu-off .topbar>:not(.brand):not(#menuTg){display:none!important}
+body.menu-off header{display:none}
+body.menu-off .topbar{padding-top:6px;padding-bottom:6px}
+body.menu-off #menuTg{margin-left:auto}
 </style>
 </head>
 <body>
@@ -70,6 +75,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </style>
 <div class="topbar" id="topbar">
   <b class="brand">Bağlı taşlar</b>
+  <button class="nav ghost" id="menuTg" type="button" aria-expanded="true" title="Üstteki menüyü gizle / göster">▴ Menüyü gizle</button>
   <select id="book" aria-label="Kitap"></select>
   <select id="unit" aria-label="Bölüm"></select>
   <button class="nav" id="back" disabled>← Geri</button>
@@ -796,6 +802,16 @@ addEventListener('hashchange',()=>{ const k=location.hash.slice(1); if(IDX&&IDX.
 (function(){const K='bagli_wf_off';const set=(off,save)=>{document.body.classList.toggle('wf-off',off);document.querySelectorAll('.wftg').forEach(b=>b.setAttribute('aria-expanded',String(!off)));if(save)try{localStorage.setItem(K,off?'1':'0')}catch(e){}};
   let off=false;try{off=localStorage.getItem(K)==='1'}catch(e){}set(off,false);
   document.addEventListener('click',e=>{const b=e.target.closest('.wftg');if(!b)return;e.stopPropagation();set(!document.body.classList.contains('wf-off'),true)},true)})();
+</script>
+<script>
+(function(){const K='bagli_menu_off',btn=document.getElementById('menuTg');if(!btn)return;
+  const par=()=>{try{const P=window.parent;return P!==window&&typeof P.bagliMenu==='function'?P:null}catch(e){return null}};
+  const set=(off,save)=>{document.body.classList.toggle('menu-off',off);btn.textContent=off?'▾ Menüyü göster':'▴ Menüyü gizle';btn.setAttribute('aria-expanded',String(!off));
+    if(save)try{localStorage.setItem(K,off?'1':'0')}catch(e){}
+    const P=par();if(P)P.bagliMenu(off);
+    try{setTb()}catch(e){}setTimeout(()=>dispatchEvent(new Event('resize')),60)};
+  let off=false;try{off=localStorage.getItem(K)==='1'}catch(e){}set(off,false);
+  btn.addEventListener('click',()=>set(!document.body.classList.contains('menu-off'),true))})();
 </script>
 </body>
 </html>

@@ -412,7 +412,7 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
 .intyp{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--chip)}.it-A{color:light-dark(#2a5aa6,#93b2e6)}.it-G{color:light-dark(#9a5b00,#e8b562)}.it-P{color:var(--green)}.it-Z{color:light-dark(#6b3c97,#c7a3ea)}.it-R{color:var(--muted)}
 .indraft{font-family:Georgia,"Times New Roman",serif;background:var(--paper);border-radius:8px;padding:10px 12px}.indraft p{margin:0 0 8px}.inobj{font-size:14px;border-left:3px solid var(--red);padding-left:10px;margin-top:8px;display:grid;gap:4px}
 .inkv{display:grid;grid-template-columns:10em minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:15px}@media(max-width:600px){.inkv{grid-template-columns:1fr}}
-.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}.pa-hd{padding-top:20px!important}.pa-no{position:absolute;top:3px;left:12px;font:700 11px/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}</style>
+.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}.pa-hd{padding-top:20px!important}.pa-no{position:absolute;top:3px;left:12px;font:700 11px/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}body.bg-min .top .tbar{display:none!important}</style>
 </head>
 <body>
 <header class="top">
@@ -2453,7 +2453,8 @@ function tabStore(){try{const o={cur:TK,tabs:{}};for(const k in TS){const t=TS[k
 function tabNavSync(){if(!FR[TK])return;const d=document.getElementById(FR[TK])?.contentDocument;
   const b=d?.getElementById('back'),f=d?.getElementById('fwd');$('#back').disabled=!b||b.disabled;$('#fwd').disabled=!f||f.disabled}
 function tabBagliHook(){const d=document.getElementById('bagliFr')?.contentDocument;['back','fwd'].forEach(id=>{const b=d?.getElementById(id);if(b)new MutationObserver(tabNavSync).observe(b,{attributes:true,attributeFilter:['disabled']})});tabNavSync()}
-function tabMark(){TS[TK]={stack:H.stack,i:H.i};tabBooted=true;if(tabPrev!=null){const f=tabPrev;tabPrev=null;requestAnimationFrame(()=>tabFx(f,TK))}document.querySelectorAll('.stab[data-tab]').forEach(b=>{const on=b.dataset.tab===TK;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+function bgMinSync(){let mo=false;try{mo=localStorage.getItem('bagli_menu_off')==='1'}catch(e){}const was=document.body.classList.contains('bg-min'),now=TK==='bagli'&&mo;if(was!==now){document.body.classList.toggle('bg-min',now);if(now)bagliFit()}}
+function tabMark(){bgMinSync();TS[TK]={stack:H.stack,i:H.i};tabBooted=true;if(tabPrev!=null){const f=tabPrev;tabPrev=null;requestAnimationFrame(()=>tabFx(f,TK))}document.querySelectorAll('.stab[data-tab]').forEach(b=>{const on=b.dataset.tab===TK;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   tabNavSync();clearTimeout(tabT);tabT=setTimeout(tabStore,350)}
 function tabBoot(h){let o=null;try{o=JSON.parse(localStorage.getItem('fihrist_tabs_v1')||'null')}catch(e){}
   if(o&&o.tabs)for(const k in o.tabs){const t=o.tabs[k];if(TB[k]&&t&&Array.isArray(t.stack)&&t.stack.length&&t.stack.every(e=>e&&typeof e.route==='string'))TS[k]={stack:t.stack.map(e=>({route:e.route,opts:e.opts&&typeof e.opts==='object'?e.opts:{}})),i:Math.min(Math.max(0,t.i|0),t.stack.length-1)}}
@@ -2478,7 +2479,9 @@ function bagliShow(on){let f=document.getElementById('bagliFr');if(on&&PANES.len
   if(on&&!f){f=document.createElement('iframe');f.id='bagliFr';f.title='Bağlı taşlar';f.src='bagli/index.html';f.addEventListener('load',tabBagliHook);document.body.appendChild(f);addEventListener('resize',bagliFit)}
   if(f){if(!on&&f.dataset.out&&!f.hidden){const dx=f.dataset.out;delete f.dataset.out;f.style.setProperty('--tdx',dx+'px');f.classList.remove('tab-in');f.classList.add('tab-out');const end=()=>{if(!f.classList.contains('tab-out'))return;f.classList.remove('tab-out');if(TK!=='bagli')f.hidden=true};f.addEventListener('animationend',end,{once:true});setTimeout(end,600)}
     else{delete f.dataset.out;f.classList.remove('tab-out');f.hidden=!on}if(on)bagliFit()}
+  let mo=false;try{mo=localStorage.getItem('bagli_menu_off')==='1'}catch(e){}document.body.classList.toggle('bg-min',!!on&&mo);if(on)bagliFit();
   document.getElementById('bagliBtn')?.classList.toggle('on',on)}
+function bagliMenu(off){document.body.classList.toggle('bg-min',!!off&&TK==='bagli');bagliFit()}
 function bagliFit(){const f=document.getElementById('bagliFr'),t=document.querySelector('.top');if(f&&t){const y=Math.max(0,t.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y)+'px'}}
 function incilShow(on){let f=document.getElementById('incilFr');if(on&&PANES.length)paneCloseAll();
   if(on&&!f){f=document.createElement('iframe');f.id='incilFr';f.title='İncil Bağlantıları';f.src='incil/index.html';f.addEventListener('load',tabNavSync);document.body.appendChild(f);addEventListener('resize',incilFit)}
