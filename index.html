@@ -2842,7 +2842,7 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
 #starsky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 78%,#0d2a2e 0%,#081521 42%,#04070d 100%)}
 #starsky .neb{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform;animation:skyNeb 150s ease-in-out infinite alternate;opacity:.95}
 #starsky canvas.sf{position:absolute;inset:0;width:100%;height:100%}
-#starsky .stage{position:absolute;inset:0;perspective:1000px}
+#starsky .stage{position:absolute;inset:0;perspective:1000px;opacity:.5}
 #starsky .pose{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
 #starsky .cam{position:absolute;inset:0;transform-style:preserve-3d;animation:skyCam 26s ease-in-out infinite alternate}
 #starsky .pl{position:absolute;will-change:transform}
@@ -2888,7 +2888,7 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAL.W} ${PAL.H}" width="${PAL.W}" height="${PAL.H}"><defs><radialGradient id="g"><stop offset="0" stop-color="#fff2cc" stop-opacity=".95"/><stop offset="1" stop-color="#7fd6c4" stop-opacity="0"/></radialGradient></defs>`+
       `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${glow}" stroke-opacity=".16" stroke-width="8">${p}</g><g stroke="${gold}" stroke-opacity="${op}" stroke-width="1.7">${p}</g></g>${s}</svg>`}
   function buildPalace(stage){
-    const vw=innerWidth,vh=innerHeight,pw=Math.round(Math.max(vw,vh*.97*PAL.W/PAL.H)),ph=Math.round(pw*PAL.H/PAL.W),left=Math.round((vw-pw)/2),top=Math.round(vh-ph);
+    const vw=innerWidth,vh=innerHeight,pw=Math.round(Math.min(vw*.9,vh*.6*PAL.W/PAL.H)),ph=Math.round(pw*PAL.H/PAL.W),left=Math.round((vw-pw)/2),top=Math.round(vh-ph-Math.min(24,vh*.03));
     gate={x:left+pw*PAL.gx/PAL.W,y:top+ph*PAL.gy/PAL.H};stage.style.perspectiveOrigin=`${gate.x}px ${gate.y}px`;
     const ps=stage.querySelector('.pose');ps.style.transformOrigin=`${gate.x}px ${gate.y}px`;const cam=ps.querySelector('.cam');cam.style.transformOrigin=`${gate.x}px ${gate.y}px`;cam.innerHTML='';
     const d=Math.min(1.5,devicePixelRatio||1);
@@ -2911,7 +2911,7 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
     const v=speed+(warp?boost:0),f=Math.min(W,H)*.55,cx=gate.x||W/2,cy=gate.y||H*.7;sx.clearRect(0,0,W,H);sx.lineCap='round';
     for(const s of stars){const z0=s.z;s.z-=v*dt;if(s.z<=.02){Object.assign(s,seed(1));continue}
       const px=cx+s.x/s.z*f,py=cy+s.y/s.z*f;if(px<-20||px>W+20||py<-20||py>H+20){if(s.z<.5)Object.assign(s,seed(1));continue}
-      const k=1-s.z,a=Math.min(1,k*1.25),r=Math.max(.35,k*2.2*s.m);
+      const k=1-s.z,a=Math.min(.8,k*1.05)*(warp?.45:1),r=Math.max(.35,k*(warp?1.4:2)*s.m);
       if(warp){const qx=cx+s.x/z0*f,qy=cy+s.y/z0*f;sx.strokeStyle=`rgba(${s.c},${a})`;sx.lineWidth=r;sx.beginPath();sx.moveTo(qx,qy);sx.lineTo(px,py);sx.stroke()}
       else{sx.fillStyle=`rgba(${s.c},${a})`;sx.beginPath();sx.arc(px,py,r,0,6.283);sx.fill()}}}
   function staticStars(){sx.clearRect(0,0,W,H);const f=Math.min(W,H)*.55,cx=gate.x||W/2,cy=gate.y||H*.7;for(const s of stars){const px=cx+s.x/s.z*f,py=cy+s.y/s.z*f,k=1-s.z;sx.fillStyle=`rgba(${s.c},${Math.min(1,k*1.25)})`;sx.beginPath();sx.arc(px,py,Math.max(.35,k*2.2*s.m),0,6.283);sx.fill()}}
@@ -2954,23 +2954,23 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
 @keyframes roomIn{0%{clip-path:inset(26% 30% 0 30% round 50% 50% 0 0);opacity:.15;transform:scale(.97)}55%{opacity:1}100%{clip-path:inset(0 round 14px);opacity:1;transform:none}}
 @keyframes roomInM{0%{clip-path:inset(20% 30% 0 30% round 50% 50% 0 0);opacity:.2}55%{opacity:1}100%{clip-path:inset(0 round 16px 16px 0 0);opacity:1}}
 @media (prefers-reduced-motion:no-preference){.pane{animation:roomIn .62s cubic-bezier(.2,.8,.2,1) backwards!important}@media(max-width:760px){.pane{animation-name:roomInM!important}}}
-html.stars-on .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-opacity='0.28' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 20%,rgba(40,90,190,.2),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(20,140,120,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(90,70,190,.12),transparent 50%);background-repeat:no-repeat;background-position:center bottom,0 0,0 0,0 0;background-size:100% auto,auto,auto,auto}
-html:not(.stars-on) .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%230d4a3a' stroke-opacity='0.13' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center bottom;background-size:100% auto}
+html.stars-on .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-opacity='0.15' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 20%,rgba(40,90,190,.2),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(20,140,120,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(90,70,190,.12),transparent 50%);background-repeat:no-repeat;background-position:center bottom,0 0,0 0,0 0;background-size:100% auto,auto,auto,auto}
+html:not(.stars-on) .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%230d4a3a' stroke-opacity='0.08' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center bottom;background-size:100% auto}
 </style>
 <style>
-#gateFx{position:fixed;inset:0;z-index:9000;pointer-events:none;perspective:1100px;perspective-origin:50% 55%;display:none;overflow:hidden}
+#gateFx{position:fixed;inset:0;z-index:9000;pointer-events:none;perspective:900px;perspective-origin:50% 55%;display:none;overflow:hidden;opacity:.55}
 #gateFx.run{display:block}
-#gateFx .gw{position:absolute;inset:0;transform-style:preserve-3d}
+#gateFx .gw{position:absolute;left:50%;top:54%;width:min(46vw,300px);height:min(56vh,400px);transform:translate(-50%,-50%);transform-style:preserve-3d}
 #gateFx .gd{position:absolute;top:0;bottom:0;width:50.4%;transform-style:preserve-3d;will-change:transform,opacity}
 #gateFx .gd.l{left:0;transform-origin:left center}
 #gateFx .gd.r{right:0;transform-origin:right center}
-#gateFx .face{position:absolute;inset:0;background-color:#0a1c25;background-repeat:no-repeat;background-size:100% 100%;box-shadow:inset 0 0 0 2px rgba(240,214,140,.6),inset 0 0 80px rgba(0,0,0,.55);backface-visibility:hidden}
+#gateFx .face{position:absolute;inset:0;background-color:transparent;opacity:.7;background-repeat:no-repeat;background-size:100% 100%;box-shadow:inset 0 0 0 2px rgba(240,214,140,.6),inset 0 0 80px rgba(0,0,0,.55);backface-visibility:hidden}
 #gateFx .edge{position:absolute;top:0;bottom:0;width:18px;background:linear-gradient(90deg,#3b2f14,#8a6d2c 45%,#3b2f14)}
 #gateFx .l .edge{right:0;transform-origin:right center;transform:rotateY(-90deg)}
 #gateFx .r .edge{left:0;transform-origin:left center;transform:rotateY(90deg)}
 #gateFx .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.65));opacity:0}
 #gateFx .r .sh{background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.65))}
-#gateFx .glow{position:absolute;left:50%;top:50%;width:16px;height:80%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,244,214,.98),rgba(240,214,140,.45) 40%,rgba(127,214,196,0) 72%);filter:blur(5px);opacity:0}
+#gateFx .glow{position:absolute;left:50%;top:54%;width:10px;height:min(50vh,360px);transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,244,214,.98),rgba(240,214,140,.45) 40%,rgba(127,214,196,0) 72%);filter:blur(5px);opacity:0}
 </style>
 <script>
 /* Sekmeye geçerken: 3 boyutlu saray kapısı açılır, yıldızların arasından içeri uçulur */
@@ -2978,7 +2978,7 @@ html:not(.stars-on) .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns=
   const rm=matchMedia('(prefers-reduced-motion: reduce)');
   function doorSVG(right){
     const st=[];for(let r=0;r<9;r++)for(let c=0;c<3;c++)st.push(`<circle cx='${70+c*80}' cy='${300+r*52}' r='4.5' fill='%23f0d68c' fill-opacity='.6'/>`);
-    const g=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 800' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' x2='1'><stop offset='0' stop-color='%230a1c25'/><stop offset='.6' stop-color='%23113039'/><stop offset='1' stop-color='%23163b40'/></linearGradient></defs><g ${right?"transform='translate(300 0) scale(-1 1)'":''}><rect width='300' height='800' fill='url(%23w)'/><rect x='18' y='18' width='264' height='764' fill='none' stroke='%23f0d68c' stroke-opacity='.6' stroke-width='3'/><path d='M40 770V240Q40 120 290 60' fill='none' stroke='%23f0d68c' stroke-opacity='.75' stroke-width='4'/><path d='M62 770V250Q62 150 290 92' fill='none' stroke='%237fd6c4' stroke-opacity='.35' stroke-width='2'/>${st.join('')}<circle cx='270' cy='430' r='18' fill='none' stroke='%23f0d68c' stroke-width='4'/><circle cx='270' cy='412' r='5' fill='%23f0d68c'/></g></svg>`;
+    const g=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 800' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' x2='1'><stop offset='0' stop-color='%230a1c25'/><stop offset='.6' stop-color='%23113039'/><stop offset='1' stop-color='%23163b40'/></linearGradient></defs><g ${right?"transform='translate(300 0) scale(-1 1)'":''}><rect width='300' height='800' fill='url(%23w)' fill-opacity='.6'/><rect x='18' y='18' width='264' height='764' fill='none' stroke='%23f0d68c' stroke-opacity='.6' stroke-width='3'/><path d='M40 770V240Q40 120 290 60' fill='none' stroke='%23f0d68c' stroke-opacity='.75' stroke-width='4'/><path d='M62 770V250Q62 150 290 92' fill='none' stroke='%237fd6c4' stroke-opacity='.35' stroke-width='2'/>${st.join('')}<circle cx='270' cy='430' r='18' fill='none' stroke='%23f0d68c' stroke-width='4'/><circle cx='270' cy='412' r='5' fill='%23f0d68c'/></g></svg>`;
     return `url("data:image/svg+xml,${g.replace(/</g,'%3C').replace(/>/g,'%3E')}")`}
   let fx=null,busy=false;
   function ensure(){if(fx)return fx;fx=document.createElement('div');fx.id='gateFx';fx.setAttribute('aria-hidden','true');
@@ -2990,7 +2990,7 @@ html:not(.stars-on) .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns=
     if(window.SKY){SKY.warp(1000);SKY.fly()}
     const fin={fill:'forwards'};
     for(const d of [L,R])d.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out',...fin});
-    GW.animate([{transform:'translateZ(0)'},{transform:'translateZ(0)',offset:.25},{transform:'translateZ(260px)'}],{duration:900,easing:'cubic-bezier(.5,0,.6,1)',...fin});
+    GW.animate([{transform:'translate(-50%,-50%) translateZ(0)'},{transform:'translate(-50%,-50%) translateZ(0)',offset:.25},{transform:'translate(-50%,-50%) translateZ(180px)'}],{duration:900,easing:'cubic-bezier(.5,0,.6,1)',...fin});
     G.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:820,delay:140,easing:'ease-out'});
     const sw={duration:700,delay:180,easing:'cubic-bezier(.55,.05,.3,1)',...fin};
     L.animate([{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-112deg)',opacity:.0}],sw);
