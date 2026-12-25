@@ -412,7 +412,7 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
 .intyp{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--chip)}.it-A{color:light-dark(#2a5aa6,#93b2e6)}.it-G{color:light-dark(#9a5b00,#e8b562)}.it-P{color:var(--green)}.it-Z{color:light-dark(#6b3c97,#c7a3ea)}.it-R{color:var(--muted)}
 .indraft{font-family:Georgia,"Times New Roman",serif;background:var(--paper);border-radius:8px;padding:10px 12px}.indraft p{margin:0 0 8px}.inobj{font-size:14px;border-left:3px solid var(--red);padding-left:10px;margin-top:8px;display:grid;gap:4px}
 .inkv{display:grid;grid-template-columns:10em minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:15px}@media(max-width:600px){.inkv{grid-template-columns:1fr}}
-.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}.pa-hd{padding-top:20px!important}.pa-no{position:absolute;top:3px;left:12px;font:700 11px/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}body.bg-min .top .tbar{display:none!important}</style>
+.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}.pa-hd{padding-top:20px!important}.pa-no{position:absolute;top:3px;left:12px;font:700 11px/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}body.bg-min .top .tbar{display:none!important}.pa-tzw{zoom:var(--tz,1)}.pa-b.pa-tz{font-weight:700;min-width:34px}.pa-b.pa-tz:disabled{opacity:.4;cursor:default}</style>
 </head>
 <body>
 <header class="top">
@@ -1482,11 +1482,11 @@ function ntMini(g,pane){const L=ntFor(g);if(!L.length)return '';const t=`📝 No
 function ntViews(){if(typeof PANES==='undefined')return;panesRefill();const r=H.stack[H.i]?.route||'';if(/^(ayet-|tas-|incil)/.test(r))keepRender()}
 function paneHTML(p,k){const c=p.t.k==='a'?paneAyah(p.t.s,p.t.a):p.t.k==='i'?paneIncil(p.t.r):paneTas(p.t.i);p.wait=!!c.wait;
   return `<div class="pa-hd" data-pdrag="${p.id}">${k>0?`<button class="pa-b pa-back" data-pback="${p.id}" title="Önceki pencere" aria-label="Önceki pencere">◀</button>`:''}<span class="pa-kind">${p.t.k==='a'?'Âyet':p.t.k==='i'?'İncil':'Taş'}</span><b class="pa-ttl">${c.ttl}</b>
-   <span class="pa-acts"><button class="pa-b" data-pnote="${p.id}" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button><button class="pa-b${p.fOpen?' on':''}" data-pfind="${p.id}" title="Bu pencerede ara (Ctrl+F)" aria-label="Bu pencerede ara">🔍</button><button class="pa-b" data-popen="${p.id}" title="Sayfada aç: bu âyetin ya da taşın tam sayfası" aria-label="Sayfada aç">↗ Sayfa</button>${PANES.length>1?`<button class="pa-b" data-pall="1" title="Bütün pencereleri kapat">Hepsini kapat</button>`:''}<button class="pa-b pa-mn" data-pmin="${p.id}" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="pa-b pa-x" data-pclose="${p.id}" title="Kapat" aria-label="Kapat">✕</button></span></div>
+   <span class="pa-acts"><button class="pa-b" data-pnote="${p.id}" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button><button class="pa-b${p.fOpen?' on':''}" data-pfind="${p.id}" title="Bu pencerede ara (Ctrl+F)" aria-label="Bu pencerede ara">🔍</button><button class="pa-b" data-popen="${p.id}" title="Sayfada aç: bu âyetin ya da taşın tam sayfası" aria-label="Sayfada aç">↗ Sayfa</button><button class="pa-b pa-tz" data-ptz="-1" title="Metni küçült (bütün pencerelerde)" aria-label="Metni küçült">A−</button><button class="pa-b pa-tz" data-ptz="1" title="Metni büyüt (bütün pencerelerde)" aria-label="Metni büyüt">A+</button>${PANES.length>1?`<button class="pa-b" data-pall="1" title="Bütün pencereleri kapat">Hepsini kapat</button>`:''}<button class="pa-b pa-mn" data-pmin="${p.id}" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="pa-b pa-x" data-pclose="${p.id}" title="Kapat" aria-label="Kapat">✕</button></span></div>
    ${p.fOpen?`<div class="pa-find"><input class="pa-fin" data-pid="${p.id}" type="search" value="${esc(p.q||'')}" placeholder="Bu pencerede ara… (Arapça da olur)" aria-label="Bu pencerede ara" autocomplete="off"><span class="pa-cnt" aria-live="polite"></span><button class="pa-fb" data-pfnav="-1" data-pid="${p.id}" title="Önceki (Shift+Enter)" aria-label="Önceki bulunan">▲</button><button class="pa-fb" data-pfnav="1" data-pid="${p.id}" title="Sonraki (Enter)" aria-label="Sonraki bulunan">▼</button><button class="pa-fb" data-pfx="${p.id}" title="Aramayı kapat (Esc)" aria-label="Aramayı kapat">✕</button></div>`:''}
-   <div class="pa-bd">${c.body}</div>`}
+   <div class="pa-bd"><div class="pa-tzw">${c.body}</div></div>`}
 function paneNo(p,k){const hd=p.el.querySelector('.pa-hd');if(!hd)return;let b=hd.querySelector('.pa-no');if(!b){b=document.createElement('span');b.className='pa-no';b.setAttribute('aria-hidden','true');hd.prepend(b)}const n=p.no||k+1;b.textContent=n+'. pencere';p.el.setAttribute('aria-label',n+'. pencere')}
-function paneFill(p){const k=PANES.indexOf(p);p.el.innerHTML=paneHTML(p,k);hlPane(p);paneNo(p,k);if(p.fOpen&&p.q)pfApply(p,false);
+function paneFill(p){const k=PANES.indexOf(p);p.el.innerHTML=paneHTML(p,k);hlPane(p);paneNo(p,k);{const v=tzGet();p.el.querySelectorAll('[data-ptz]').forEach(b=>b.disabled=+b.dataset.ptz<0?v<=TZS[0]:v>=TZS[TZS.length-1])}if(p.fOpen&&p.q)pfApply(p,false);
   if(p.wait){(p.t.k==='i'?inLoadFor(p.t.r):loadChunk(Math.floor(p.t.i/CH))).then(()=>{if(PANES.includes(p)){const sc=p.el.querySelector('.pa-bd')?.scrollTop||0;paneFill(p);p.el.querySelector('.pa-bd').scrollTop=sc}})}}
 function panePlace(p,rect){const vw=innerWidth,vh=innerHeight,W=p.el.offsetWidth,Hh=p.el.offsetHeight,top=(document.querySelector('.top')?.offsetHeight||60)+8;
   let x;if(rect.right+10+W<=vw-6)x=rect.right+10;else if(rect.left-10-W>=6)x=rect.left-10-W;else x=Math.min(Math.max(6,rect.left+28),vw-W-6);
@@ -2410,9 +2410,15 @@ function fzApply(v,say){document.documentElement.style.setProperty('--fz',v);try
   $('#fzDn').disabled=v<=FZS[0];$('#fzUp').disabled=v>=FZS[FZS.length-1];
   try{document.getElementById('bagliFr')?.contentWindow?.setFz?.(v)}catch(e){}
   if(PANES.length)paneLayout();if(say)toast('Yazı boyu: %'+Math.round(v*100))}
+const TZS=[.8,.9,1,1.15,1.3,1.5,1.75,2];
+function tzGet(){let v=1;try{v=parseFloat(localStorage.getItem('fihrist_tz')||'1')}catch(e){}return TZS.includes(v)?v:1}
+function tzApply(v,say){document.documentElement.style.setProperty('--tz',v);try{localStorage.setItem('fihrist_tz',String(v))}catch(e){}
+  try{document.getElementById('bagliFr')?.contentWindow?.setTz?.(v)}catch(e){}
+  document.querySelectorAll('[data-ptz]').forEach(b=>b.disabled=+b.dataset.ptz<0?v<=TZS[0]:v>=TZS[TZS.length-1]);if(say)toast('Pencere metni: %'+Math.round(v*100))}
+function tzStep(d){const i=TZS.indexOf(tzGet());tzApply(TZS[Math.max(0,Math.min(TZS.length-1,i+d))],true)}
 function fzStep(d){const i=FZS.indexOf(fzGet());fzApply(FZS[Math.max(0,Math.min(FZS.length-1,i+d))],true)}
 $('#fzDn').addEventListener('click',()=>fzStep(-1));$('#fzUp').addEventListener('click',()=>fzStep(1));
-fzApply(fzGet(),false);
+fzApply(fzGet(),false);tzApply(tzGet(),false);
 // ---------- sekmeler (her bölüm kendi geçmişiyle) ----------
 const TB={home:'giris',sor:'sor',kuran:'sure-1',risale:'risale',bagli:'bagli',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',incil:'incil',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
 const TV={giris:'home',sor:'sor',risale:'risale',bagli:'bagli',incil:'incil',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
@@ -2539,6 +2545,7 @@ document.addEventListener('click',e=>{
   const pmn=e.target.closest('[data-pmin]');if(pmn){const p=paneById(pmn.dataset.pmin);if(p){p.el.classList.toggle('pa-min');pmn.textContent=p.el.classList.contains('pa-min')?'+':'–'}return}
   const pbk=e.target.closest('[data-pback]');if(pbk){paneDrop(PANES.findIndex(p=>p.id===pbk.dataset.pback));return}
   if(e.target.closest('[data-pall]')){paneCloseAll();return}
+  const ptz=e.target.closest('[data-ptz]');if(ptz){tzStep(+ptz.dataset.ptz);return}
   const pnt=e.target.closest('[data-pnote]');if(pnt){const p=paneById(pnt.dataset.pnote);if(p){const sel=getSelection(),st=sel&&!sel.isCollapsed&&p.el.querySelector('.pa-bd').contains(sel.anchorNode)?sel.toString().replace(/\s+/g,' ').trim():'';ntDialog(st.length>=3?st:paneWhole(p),p)}return}
   if(e.target.closest('[data-ntadd]')){ntAdd();return}
   if(e.target.closest('[data-ntcancel]')){ntClose();return}
