@@ -434,7 +434,7 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
   .tbar .sclose{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:3px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:6px;background:#e7ece9;color:#14201b;font-size:14px;cursor:pointer}
   .tbar .search input{padding-right:36px}
 }
-.tbar .nb,.tbar .fzb{flex:none}@media(max-width:1100px){.tbar .nb .tx{display:none}.tbar .nb{min-width:40px;padding:0 9px}}@media(max-width:600px){.tbar .nb{min-width:30px;padding:0 6px}.tbar .fzb .nb{min-width:28px;padding:0 5px}.tbar .aisor{padding:0 8px}}@media(max-width:374px){.tbar .nb{min-width:28px;padding:0 4px}.tbar .aisor{padding:0 6px;font-size:13px}.tbar .fzb .nb{min-width:26px;padding:0 3px;font-size:12px}}</style>
+.tbar .nb,.tbar .fzb{flex:none}@media(max-width:1100px){.tbar .nb .tx{display:none}.tbar .nb{min-width:40px;padding:0 9px}}@media(max-width:600px){.tbar .nb{min-width:30px;padding:0 6px}.tbar .fzb .nb{min-width:28px;padding:0 5px}.tbar .aisor{padding:0 8px}}@media(max-width:374px){.tbar .nb{min-width:28px;padding:0 4px}.tbar .aisor{padding:0 6px;font-size:13px}.tbar .fzb .nb{min-width:26px;padding:0 3px;font-size:12px}}.mfh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mfh .mfx{font-size:13px;padding:4px 12px;min-height:32px}#mfBody[hidden]{display:none}html.stars-on .vecbox{background:rgba(255,255,255,.035);border:1px solid rgba(233,196,106,.42);box-shadow:none}html:not(.stars-on) .vecbox{background:linear-gradient(135deg,rgba(13,74,58,.78),rgba(29,90,73,.72));box-shadow:none}</style>
 </head>
 <body>
 <header class="top">
@@ -665,14 +665,16 @@ V.giris=(_,o)=>{o=o||{};
   return `<div class="ttl">
   <h1>Dijital-Kuran-Risale-i Nur-Kapsamlı-Atıflı-Fihrist-Çalışması</h1>
   <p class="ttl-ar" lang="ar" dir="rtl">هَذِهِ دِرَاسَةٌ فِهْرِسِيَّةٌ رَقْمِيَّةٌ شَامِلَةٌ ذَاتُ إِحَالَاتٍ لِلْقُرْآنِ الكَرِيمِ وَرَسَائِلِ النُّورِ</p>
-  <p class="ttl-tr">Hâzihî dirâsetun fihrisiyyetun rakamiyyetun şâmiletun zâtu ihâlâtin li'l-Kur'âni'l-kerîmi ve resâili'n-nûr</p>
+  <p class="ttl-tr">Hâzihî dirâsetun fihrisiyyetun rakamiyyetun şâmiletun zâtu ihâlâtin li'l-Kur'âni'l-Kerîmi ve Resâili'n-Nûr</p>
   </div>
   ${vecSection(o)}
   <p class="sub">Bir sûre seçin ya da arayın. Arapça bir kelimeye tıklayınca aynı kökten bütün âyetler, meal kelimesine tıklayınca o kelimenin geçtiği âyetler, âyet numarasına tıklayınca konuları, hâşiyeleri ve bağlı âyetleri açılır. ◀ ▶ ile gezdiğiniz yollarda geri ve ileri gidebilirsiniz.</p>
-  <h2>Mefhûm İndeksi — konulara göre</h2>
-  <input id="cf" type="search" placeholder="Konu süz…" style="height:44px;width:min(420px,100%);border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)">
-  <div class="idx" id="idx">${Object.entries(groups).map(([L,ids])=>`<div class="lt">${esc(L)}</div>`+ids.map(i=>conceptBtn(i)).join('')).join('')}</div>`;
+  <div class="mfh"><h2>Mefhûm İndeksi — konulara göre</h2><button type="button" class="chip mfx" data-mfx="1" aria-expanded="${mfOpen()}" aria-controls="mfBody">${mfOpen()?'▾ Kapat':'▸ Aç'}</button></div>
+  <div id="mfBody"${mfOpen()?'':' hidden'}><input id="cf" type="search" placeholder="Konu süz…" style="height:44px;width:min(420px,100%);border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)">
+  <div class="idx" id="idx">${Object.entries(groups).map(([L,ids])=>`<div class="lt">${esc(L)}</div>`+ids.map(i=>conceptBtn(i)).join('')).join('')}</div></div>`;
 };
+function mfOpen(){try{return localStorage.getItem('fihrist_mf_off')!=='1'}catch(e){return true}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mfx]');if(!b)return;const bd=document.getElementById('mfBody');if(!bd)return;const off=!bd.hidden;bd.hidden=off;b.textContent=off?'▸ Aç':'▾ Kapat';b.setAttribute('aria-expanded',String(!off));try{localStorage.setItem('fihrist_mf_off',off?'1':'0')}catch(_){}});
 function conceptBtn(i){const e=D.mefhum[i];const n=e.r.reduce((t,r)=>t+r[2]-r[1]+1,0);const kp=(kpIdx.get(i)||[]).length;return `<button data-go="konu-${i}">${esc(e.n)} ${n?`<span class="c">${n}</span>`:''}${kp?` <span class="c" title="${kp} paylaşım">📎${kp}</span>`:''}${e.see?` <span class="c">→ ${esc(e.see)}</span>`:''}</button>`}
 V.sure=([s],o)=>{s=+s;const su=S(s);if(!su)return nf();
   const n=D.quran[s-1].length;
