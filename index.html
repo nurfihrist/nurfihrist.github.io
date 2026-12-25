@@ -2831,93 +2831,111 @@ loadAll().catch(e=>{$('#main').innerHTML='<div class="load">Veriler yüklenemedi
 html.stars-on{background:#030508}
 html.stars-on body{background:transparent}
 html.stars-on #bagliFr,html.stars-on #incilFr{background:transparent}
-html.stars-on .pane{background:radial-gradient(ellipse at 15% 20%,rgba(120,70,210,.22),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(30,120,200,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(20,150,140,.12),transparent 50%),#060b10;isolation:isolate}
+html.stars-on .pane{background:radial-gradient(ellipse at 15% 20%,rgba(40,90,190,.2),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(20,140,120,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(90,70,190,.12),transparent 50%),#07131a;isolation:isolate}
 html.stars-on .pane::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 600px);background:var(--startile) repeat;opacity:.75;z-index:-1;pointer-events:none;will-change:transform;animation:skyTile 90s linear infinite}
 @media (prefers-reduced-motion:reduce){html.stars-on .pane::before{animation:none}}
 html.stars-on .side{background:rgba(18,27,25,.78)}
 html.stars-on .card{background:rgba(22,32,29,.82)}
 </style>
 <style>
-#starsky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 115%,#0c1726 0%,#060a10 55%,#030508 100%)}
-#starsky .neb{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform;animation:skyNeb 140s ease-in-out infinite alternate}
-#starsky .sl{position:absolute;left:0;top:0;width:100%;height:200%;will-change:transform;animation:skyDrift 300s linear infinite}
-#starsky .sl.near{animation-duration:170s}
-#starsky .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(190,210,255,.65);opacity:.2;animation:skyTw 5s ease-in-out infinite}
-#starsky .shoot{position:absolute;top:12%;left:60%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;transform:rotate(-28deg);animation:skyShoot 17s linear infinite}
-#starsky .shoot.s2{top:38%;left:15%;animation-delay:9s;animation-duration:23s}
-@keyframes skyDrift{to{transform:translate3d(0,-50%,0)}}
-@keyframes skyTile{to{transform:translate3d(0,-600px,0)}}
+/* Koyu tema: 3 boyutlu yıldız gökyüzü + yıldızlarla çizilmiş saray (zümrüt · lacivert · altın) */
+#starsky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 78%,#0d2a2e 0%,#081521 42%,#04070d 100%)}
+#starsky .neb{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform;animation:skyNeb 150s ease-in-out infinite alternate;opacity:.95}
+#starsky canvas.sf{position:absolute;inset:0;width:100%;height:100%}
+#starsky .stage{position:absolute;inset:0;perspective:1000px}
+#starsky .pose{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+#starsky .cam{position:absolute;inset:0;transform-style:preserve-3d;animation:skyCam 26s ease-in-out infinite alternate}
+#starsky .pl{position:absolute;will-change:transform}
+#starsky .shoot{position:absolute;top:12%;left:62%;width:150px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,244,214,.95));opacity:0;transform:rotate(-28deg);animation:skyShoot 19s linear infinite}
+#starsky .shoot.s2{top:36%;left:14%;animation-delay:9s;animation-duration:26s}
 @keyframes skyNeb{0%{transform:translate3d(-4%,-3%,0) scale(1) rotate(0deg)}100%{transform:translate3d(4%,3%,0) scale(1.1) rotate(8deg)}}
-@keyframes skyTw{0%,100%{opacity:.12;transform:scale(.55)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes skyCam{0%{transform:rotateY(-4deg) rotateX(1.5deg)}100%{transform:rotateY(4deg) rotateX(-1deg)}}
 @keyframes skyShoot{0%,93%{opacity:0;translate:0 0}94%{opacity:1}100%{opacity:0;translate:-260px 140px}}
-@media (prefers-reduced-motion:reduce){#starsky *{animation:none!important}}
+@keyframes skyTile{to{transform:translate3d(0,-600px,0)}}
+@media (prefers-reduced-motion:reduce){#starsky *{animation:none!important;transition:none!important}}
 </style>
 <script>
-/* Hareketli yıldız bulutları: yalnız koyu temada, siyah görünen zeminlerde */
 (function(){
-  const R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');let box=null,W=0,H=0,t=0;
+  const R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+  let box=null,W=0,H=0,rt=0,raf=0,last=0,speed=.018,boost=0,boostUntil=0,stars=[],sf=null,sx=null,gate={x:0,y:0},pose=null;
+  const PAL={W:1200,H:700,gx:600,gy:600},PERS=1000,LAYERS=[['back',-520],['mid',-210],['front',0]];
   function dark(){let th=R.getAttribute('data-theme');try{if(!th&&window.parent!==window)th=parent.document.documentElement.getAttribute('data-theme')}catch(e){}return th==='dark'||(th!=='light'&&mq.matches)}
-  function stars(c,w,h,n,maxR){const d=Math.min(1.5,devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*2*d);const x=c.getContext('2d');x.scale(d,d);
-    const cols=['#ffffff','#dfe8ff','#ffeccf','#cfe0ff','#fff6e0'];
-    for(let i=0;i<n;i++){const px=Math.random()*w,py=Math.random()*h,r=Math.pow(Math.random(),3)*maxR+.35,a=.3+Math.random()*.6,col=cols[i%cols.length];
-      for(const oy of [0,h]){x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py+oy,r,0,6.3);x.fill();
-        if(r>1.25){const g=x.createRadialGradient(px,py+oy,0,px,py+oy,r*4);g.addColorStop(0,'rgba(200,215,255,.35)');g.addColorStop(1,'rgba(200,215,255,0)');x.globalAlpha=a*.8;x.fillStyle=g;x.beginPath();x.arc(px,py+oy,r*4,0,6.3);x.fill()}}}}
-  function nebula(c,w,h){const s=.35;c.width=Math.round(w*1.5*s);c.height=Math.round(h*1.5*s);const x=c.getContext('2d');x.globalCompositeOperation='lighter';
-    const C=[[120,70,210],[40,110,220],[20,150,140],[210,60,140],[90,60,180],[30,90,170]];const m=Math.max(c.width,c.height);
-    for(let i=0;i<9;i++){const [r,g,b]=C[i%C.length],cx=Math.random()*c.width,cy=Math.random()*c.height,rad=m*(.18+Math.random()*.32),a=.10+Math.random()*.12;
-      const gr=x.createRadialGradient(cx,cy,0,cx,cy,rad);gr.addColorStop(0,`rgba(${r},${g},${b},${a})`);gr.addColorStop(.55,`rgba(${r},${g},${b},${a*.45})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,c.width,c.height)}
-    for(let i=0;i<260;i++){x.globalAlpha=.25+Math.random()*.5;x.fillStyle='#fff';x.fillRect(Math.random()*c.width,Math.random()*c.height,1,1)}}
-  // Yıldızlarla çizilmiş saray (kubbe, minareler, kemerli kapı) — tek sefer çizilir, sonra yalnız ışığı nefes alır
-  const PAL={W:1200,H:700,gx:600,gy:600};
-  function palaceSVG(){
-    const L=[],S=[];const ln=d=>L.push(d),st=(x,y,r)=>S.push([x,y,r||2.4]);
-    const arch=(x0,w,yb,ys,ya)=>{const xm=x0+w/2;ln(`M${x0} ${yb}V${ys}Q${x0} ${ys-(ys-ya)*.62} ${xm} ${ya}Q${x0+w} ${ys-(ys-ya)*.62} ${x0+w} ${ys}V${yb}`);st(xm,ya,2)};
-    const minaret=(x,top,base)=>{ln(`M${x-11} ${base}V${top+48}M${x+11} ${base}V${top+48}`);ln(`M${x-11} ${top+48}L${x} ${top}L${x+11} ${top+48}`);
-      for(const yy of [top+90,top+170]){ln(`M${x-18} ${yy}H${x+18}M${x-18} ${yy}L${x-11} ${yy+10}M${x+18} ${yy}L${x+11} ${yy+10}`);st(x-18,yy,1.6);st(x+18,yy,1.6)}
-      ln(`M${x} ${top}V${top-26}`);st(x,top-30,3.2);st(x,top,2.2)};
-    const dome=(x0,x1,yb,yt)=>{const xm=(x0+x1)/2,w=x1-x0;ln(`M${x0} ${yb}C${x0} ${yb-(yb-yt)*.72} ${xm-w*.27} ${yt+4} ${xm} ${yt}C${xm+w*.27} ${yt+4} ${x1} ${yb-(yb-yt)*.72} ${x1} ${yb}`);ln(`M${xm} ${yt}V${yt-24}`);st(xm,yt-28,3);st(x0,yb,1.8);st(x1,yb,1.8)};
-    // zemin ve basamaklar
-    ln('M40 680H1160M90 668H1110');st(40,680,2);st(1160,680,2);
-    // ana gövde, yan kanatlar
-    ln('M300 680V420H900V680');ln('M150 680V520H300M900 520H1050V680');st(300,420);st(900,420);st(150,520);st(1050,520);
-    // büyük kapı (pîştak) ve kemerli kapı
-    ln('M505 680V430H695V680');st(505,430,2.6);st(695,430,2.6);
-    arch(540,120,680,548,468);ln('M600 486V680');ln('M540 548H660');
-    // kemer dizileri
-    for(let i=0;i<3;i++){arch(322+i*60,42,680,612,574);arch(736+i*60,42,680,612,574)}
-    for(let i=0;i<2;i++){arch(170+i*62,40,680,620,588);arch(950+i*62,40,680,620,588)}
-    // kasnak ve büyük kubbe, hilâl
-    ln('M465 420V362H735V420');for(let i=0;i<5;i++){arch(487+i*46,22,410,388,372)}
-    dome(465,735,362,182);ln('M592 122A12 12 0 1 0 608 134A9 9 0 1 1 592 122');
-    // yan kubbeler
-    dome(325,455,420,330);dome(745,875,420,330);dome(168,282,520,452);dome(918,1032,520,452);
-    // minareler
-    minaret(300,210,420);minaret(900,210,420);minaret(110,150,680);minaret(1090,150,680);
+  /* --- saray çizimi: her parça bir derinlik katmanında --- */
+  function palaceSVG(layer){
+    const L=[],S=[];const ln=(d,k)=>{if(k===layer)L.push(d)},st=(x,y,r,k)=>{if(k===layer)S.push([x,y,r||2.4])};
+    const arch=(x0,w,yb,ys,ya,k)=>{const xm=x0+w/2;ln(`M${x0} ${yb}V${ys}Q${x0} ${ys-(ys-ya)*.62} ${xm} ${ya}Q${x0+w} ${ys-(ys-ya)*.62} ${x0+w} ${ys}V${yb}`,k);st(xm,ya,2,k)};
+    const minaret=(x,top,base,k)=>{ln(`M${x-11} ${base}V${top+48}M${x+11} ${base}V${top+48}`,k);ln(`M${x-11} ${top+48}L${x} ${top}L${x+11} ${top+48}`,k);
+      for(const yy of [top+90,top+170]){ln(`M${x-18} ${yy}H${x+18}M${x-18} ${yy}L${x-11} ${yy+10}M${x+18} ${yy}L${x+11} ${yy+10}`,k);st(x-18,yy,1.6,k);st(x+18,yy,1.6,k)}
+      ln(`M${x} ${top}V${top-26}`,k);st(x,top-30,3.2,k);st(x,top,2.2,k)};
+    const dome=(x0,x1,yb,yt,k)=>{const xm=(x0+x1)/2,w=x1-x0;ln(`M${x0} ${yb}C${x0} ${yb-(yb-yt)*.72} ${xm-w*.27} ${yt+4} ${xm} ${yt}C${xm+w*.27} ${yt+4} ${x1} ${yb-(yb-yt)*.72} ${x1} ${yb}`,k);ln(`M${xm} ${yt}V${yt-24}`,k);st(xm,yt-28,3,k);st(x0,yb,1.8,k);st(x1,yb,1.8,k)};
+    // arka: dış minareler, yan kanatlar, zemin
+    ln('M40 680H1160','back');st(40,680,2,'back');st(1160,680,2,'back');
+    ln('M150 680V520H300M900 520H1050V680','back');st(150,520,2.4,'back');st(1050,520,2.4,'back');
+    for(let i=0;i<2;i++){arch(170+i*62,40,680,620,588,'back');arch(950+i*62,40,680,620,588,'back')}
+    dome(168,282,520,452,'back');dome(918,1032,520,452,'back');minaret(110,150,680,'back');minaret(1090,150,680,'back');
+    // orta: ana gövde, kubbeler, iç minareler, kemer dizileri
+    ln('M300 680V420H900V680','mid');st(300,420,2.4,'mid');st(900,420,2.4,'mid');
+    for(let i=0;i<3;i++){arch(322+i*60,42,680,612,574,'mid');arch(736+i*60,42,680,612,574,'mid')}
+    ln('M465 420V362H735V420','mid');for(let i=0;i<5;i++)arch(487+i*46,22,410,388,372,'mid');
+    dome(465,735,362,182,'mid');ln('M592 122A12 12 0 1 0 608 134A9 9 0 1 1 592 122','mid');
+    dome(325,455,420,330,'mid');dome(745,875,420,330,'mid');minaret(300,210,420,'mid');minaret(900,210,420,'mid');
+    // ön: büyük kapı (pîştak), kemerli kapı, basamaklar
+    ln('M90 690H1110M140 700H1060','front');ln('M505 680V430H695V680','front');st(505,430,2.8,'front');st(695,430,2.8,'front');st(505,680,2.2,'front');st(695,680,2.2,'front');
+    arch(540,120,680,548,468,'front');ln('M600 486V680','front');ln('M540 548H660','front');ln('M520 690V445H680V690','front');
     const p=L.map(d=>`<path d="${d}"/>`).join('');
-    const s=S.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="url(#g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAL.W} ${PAL.H}" width="${PAL.W}" height="${PAL.H}"><defs><radialGradient id="g"><stop offset="0" stop-color="#e9f0ff" stop-opacity=".9"/><stop offset="1" stop-color="#9fb8ff" stop-opacity="0"/></radialGradient></defs>`+
-      `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#8fb0ff" stroke-opacity=".16" stroke-width="7">${p}</g><g stroke="#e8d9a8" stroke-opacity=".55" stroke-width="1.6">${p}</g></g>${s}</svg>`}
-  function palace(){const vw=innerWidth,vh=innerHeight;const pw=Math.round(Math.max(vw,vh*.97*PAL.W/PAL.H)),ph=Math.round(pw*PAL.H/PAL.W);
-    const c=document.createElement('canvas');c.className='palace';const d=Math.min(1.5,devicePixelRatio||1);c.width=Math.round(pw*d);c.height=Math.round(ph*d);
-    c.style.width=pw+'px';c.style.height=ph+'px';c.style.left=Math.round((vw-pw)/2)+'px';c.style.top=Math.round(vh-ph)+'px';
-    c.style.transformOrigin=`${pw*PAL.gx/PAL.W}px ${ph*PAL.gy/PAL.H}px`;
-    const im=new Image();im.onload=()=>{const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height)};
-    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(palaceSVG());
-    window.__palace=c;return c}
+    const s=S.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*2.8}" fill="url(#g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff8e6"/>`).join('');
+    const glow=layer==='front'?'#9fe0d0':'#8fb6e8',gold=layer==='back'?'#d9c48e':'#f0d68c',op=layer==='back'?.42:layer==='mid'?.58:.78;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAL.W} ${PAL.H}" width="${PAL.W}" height="${PAL.H}"><defs><radialGradient id="g"><stop offset="0" stop-color="#fff2cc" stop-opacity=".95"/><stop offset="1" stop-color="#7fd6c4" stop-opacity="0"/></radialGradient></defs>`+
+      `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${glow}" stroke-opacity=".16" stroke-width="8">${p}</g><g stroke="${gold}" stroke-opacity="${op}" stroke-width="1.7">${p}</g></g>${s}</svg>`}
+  function buildPalace(stage){
+    const vw=innerWidth,vh=innerHeight,pw=Math.round(Math.max(vw,vh*.97*PAL.W/PAL.H)),ph=Math.round(pw*PAL.H/PAL.W),left=Math.round((vw-pw)/2),top=Math.round(vh-ph);
+    gate={x:left+pw*PAL.gx/PAL.W,y:top+ph*PAL.gy/PAL.H};stage.style.perspectiveOrigin=`${gate.x}px ${gate.y}px`;
+    const ps=stage.querySelector('.pose');ps.style.transformOrigin=`${gate.x}px ${gate.y}px`;const cam=ps.querySelector('.cam');cam.style.transformOrigin=`${gate.x}px ${gate.y}px`;cam.innerHTML='';
+    const d=Math.min(1.5,devicePixelRatio||1);
+    for(const [k,z] of LAYERS){const c=document.createElement('canvas');c.className='pl '+k;c.width=Math.round(pw*d);c.height=Math.round(ph*d);
+      Object.assign(c.style,{width:pw+'px',height:ph+'px',left:left+'px',top:top+'px',transformOrigin:`${pw*PAL.gx/PAL.W}px ${ph*PAL.gy/PAL.H}px`,transform:`translateZ(${z}px) scale(${(PERS-z)/PERS})`});
+      const im=new Image();im.onload=()=>c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(palaceSVG(k));cam.appendChild(c)}}
+  /* --- bulutsu (zümrüt, lacivert, mor) --- */
+  function nebula(c,w,h){const s=.35;c.width=Math.round(w*1.5*s);c.height=Math.round(h*1.5*s);const x=c.getContext('2d');x.globalCompositeOperation='lighter';
+    const C=[[20,140,120],[40,90,190],[90,70,190],[25,120,160],[200,160,80],[30,70,150]];const m=Math.max(c.width,c.height);
+    for(let i=0;i<9;i++){const [r,g,b]=C[i%C.length],cx=Math.random()*c.width,cy=Math.random()*c.height,rad=m*(.18+Math.random()*.32),a=(i%C.length===4?.06:.11)+Math.random()*.1;
+      const gr=x.createRadialGradient(cx,cy,0,cx,cy,rad);gr.addColorStop(0,`rgba(${r},${g},${b},${a})`);gr.addColorStop(.55,`rgba(${r},${g},${b},${a*.45})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,c.width,c.height)}
+    for(let i=0;i<220;i++){x.globalAlpha=.2+Math.random()*.45;x.fillStyle='#fff';x.fillRect(Math.random()*c.width,Math.random()*c.height,1,1)}}
+  /* --- 3 boyutlu yıldız alanı: yıldızlar kapıdan size doğru akar --- */
+  const COLS=['255,255,255','255,246,220','214,232,255','190,240,226','255,226,170'];
+  function seed(z){const a=Math.random()*6.283,r=Math.pow(Math.random(),.6)*1.6;return{x:Math.cos(a)*r,y:Math.sin(a)*r*.75,z:z??(Math.random()*.98+.02),c:COLS[(Math.random()*COLS.length)|0],m:.6+Math.random()*1.1}}
+  function sizeSF(){const d=Math.min(1.5,devicePixelRatio||1);sf.width=Math.round(W*d);sf.height=Math.round(H*d);sx=sf.getContext('2d');sx.setTransform(d,0,0,d,0,0);
+    const n=Math.max(160,Math.min(520,Math.round(W*H/2300)));stars=Array.from({length:n},()=>seed())}
+  function frame(t){raf=requestAnimationFrame(frame);if(document.hidden||!W||!innerWidth)return;if(window.parent===window){const fr=document.getElementById('bagliFr');if(fr&&fr.offsetWidth>0&&fr.offsetHeight>H*.5)return}const warp=t<boostUntil;
+    if(!warp&&t-last<33)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;
+    const v=speed+(warp?boost:0),f=Math.min(W,H)*.55,cx=gate.x||W/2,cy=gate.y||H*.7;sx.clearRect(0,0,W,H);sx.lineCap='round';
+    for(const s of stars){const z0=s.z;s.z-=v*dt;if(s.z<=.02){Object.assign(s,seed(1));continue}
+      const px=cx+s.x/s.z*f,py=cy+s.y/s.z*f;if(px<-20||px>W+20||py<-20||py>H+20){if(s.z<.5)Object.assign(s,seed(1));continue}
+      const k=1-s.z,a=Math.min(1,k*1.25),r=Math.max(.35,k*2.2*s.m);
+      if(warp){const qx=cx+s.x/z0*f,qy=cy+s.y/z0*f;sx.strokeStyle=`rgba(${s.c},${a})`;sx.lineWidth=r;sx.beginPath();sx.moveTo(qx,qy);sx.lineTo(px,py);sx.stroke()}
+      else{sx.fillStyle=`rgba(${s.c},${a})`;sx.beginPath();sx.arc(px,py,r,0,6.283);sx.fill()}}}
+  function staticStars(){sx.clearRect(0,0,W,H);const f=Math.min(W,H)*.55,cx=gate.x||W/2,cy=gate.y||H*.7;for(const s of stars){const px=cx+s.x/s.z*f,py=cy+s.y/s.z*f,k=1-s.z;sx.fillStyle=`rgba(${s.c},${Math.min(1,k*1.25)})`;sx.beginPath();sx.arc(px,py,Math.max(.35,k*2.2*s.m),0,6.283);sx.fill()}}
   function tile(){const T=600,c=document.createElement('canvas'),d=Math.min(1.5,devicePixelRatio||1);c.width=c.height=Math.round(T*d);const x=c.getContext('2d');x.scale(d,d);
-    for(let i=0;i<150;i++){const px=Math.random()*T,py=Math.random()*T,r=Math.pow(Math.random(),3)*1.5+.35;x.globalAlpha=.3+Math.random()*.6;x.fillStyle=i%4?'#fff':'#dfe8ff';
+    for(let i=0;i<150;i++){const px=Math.random()*T,py=Math.random()*T,r=Math.pow(Math.random(),3)*1.5+.35;x.globalAlpha=.3+Math.random()*.6;x.fillStyle=['#fff','#fff4d8','#d8ecff','#c8f2e6'][i%4];
       for(const ox of [-T,0,T])for(const oy of [-T,0,T]){x.beginPath();x.arc(px+ox,py+oy,r,0,6.3);x.fill()}}
     try{R.style.setProperty('--startile',`url(${c.toDataURL('image/png')})`)}catch(e){}}
   function build(){W=innerWidth;H=innerHeight;box.innerHTML='';
     const nb=document.createElement('canvas');nb.className='neb';nebula(nb,W,H);box.appendChild(nb);
-    const far=document.createElement('canvas');far.className='sl';stars(far,W,H,Math.round(W*H/2600),1.1);box.appendChild(far);
-    const near=document.createElement('canvas');near.className='sl near';stars(near,W,H,Math.round(W*H/16000),2);box.appendChild(near);box.appendChild(palace());
-    for(let i=0;i<Math.min(26,Math.round(W*H/26000));i++){const d=document.createElement('i');d.className='tw';d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';d.style.animationDelay=(-Math.random()*5).toFixed(2)+'s';d.style.animationDuration=(3.5+Math.random()*4).toFixed(2)+'s';box.appendChild(d)}
-    for(const k of ['shoot','shoot s2']){const s=document.createElement('i');s.className=k;box.appendChild(s)}}
+    sf=document.createElement('canvas');sf.className='sf';box.appendChild(sf);
+    const stage=document.createElement('div');stage.className='stage';stage.innerHTML='<div class="pose"><div class="cam"></div></div>';box.appendChild(stage);
+    pose=stage.querySelector('.pose');buildPalace(stage);sizeSF();
+    for(const k of ['shoot','shoot s2']){const s=document.createElement('i');s.className=k;box.appendChild(s)}
+    if(rm.matches)staticStars();else if(!raf){last=0;raf=requestAnimationFrame(frame)}}
   function sync(){const on=dark();R.classList.toggle('stars-on',on);
     if(on&&!box){tile();box=document.createElement('div');box.id='starsky';box.setAttribute('aria-hidden','true');document.body.prepend(box);build()}
-    else if(!on&&box){box.remove();box=null}}
-  addEventListener('resize',()=>{if(!box)return;clearTimeout(t);t=setTimeout(()=>{if(Math.abs(innerWidth-W)>80||innerHeight-H>160)build()},400)});
+    else if(!on&&box){cancelAnimationFrame(raf);raf=0;box.remove();box=null}}
+  /* dış dünya için: hızlanma (kapıdan geçiş) ve her sekmeye ayrı bakış açısı */
+  window.SKY={warp(ms){if(!box||rm.matches)return;boost=1.25;boostUntil=performance.now()+(ms||900)},
+    pose(i,n){if(!pose)return;const t=n>1?i/(n-1)-.5:0;pose.style.transform=`rotateY(${(t*14).toFixed(2)}deg) rotateX(${(Math.abs(t)*-3).toFixed(2)}deg) translateZ(${(-Math.abs(t)*60).toFixed(0)}px)`},
+    fly(){const cam=pose&&pose.querySelector('.cam');if(!cam||rm.matches||!cam.animate)return;
+      cam.animate([{transform:'translateZ(0)',opacity:1},{transform:'translateZ(820px)',opacity:0}],{duration:560,easing:'cubic-bezier(.5,0,.8,.2)',composite:'add'}).finished.then(()=>
+      cam.animate([{transform:'translateZ(-420px)',opacity:0},{transform:'translateZ(0)',opacity:1}],{duration:1000,easing:'cubic-bezier(.15,.8,.25,1)',composite:'add'}))}};
+  addEventListener('resize',()=>{if(!box)return;clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(innerWidth-W)>60||Math.abs(innerHeight-H)>140)build()},400)});
   mq.addEventListener?.('change',sync);new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['data-theme']});
   try{if(window.parent!==window)new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
   if(document.body)sync();else addEventListener('DOMContentLoaded',sync);
@@ -2936,45 +2954,53 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
 @keyframes roomIn{0%{clip-path:inset(26% 30% 0 30% round 50% 50% 0 0);opacity:.15;transform:scale(.97)}55%{opacity:1}100%{clip-path:inset(0 round 14px);opacity:1;transform:none}}
 @keyframes roomInM{0%{clip-path:inset(20% 30% 0 30% round 50% 50% 0 0);opacity:.2}55%{opacity:1}100%{clip-path:inset(0 round 16px 16px 0 0);opacity:1}}
 @media (prefers-reduced-motion:no-preference){.pane{animation:roomIn .62s cubic-bezier(.2,.8,.2,1) backwards!important}@media(max-width:760px){.pane{animation-name:roomInM!important}}}
-html.stars-on .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-opacity='0.28' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 20%,rgba(120,70,210,.22),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(30,120,200,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(20,150,140,.12),transparent 50%);background-repeat:no-repeat;background-position:center bottom,0 0,0 0,0 0;background-size:100% auto,auto,auto,auto}
+html.stars-on .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-opacity='0.28' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 20%,rgba(40,90,190,.2),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(20,140,120,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(90,70,190,.12),transparent 50%);background-repeat:no-repeat;background-position:center bottom,0 0,0 0,0 0;background-size:100% auto,auto,auto,auto}
 html:not(.stars-on) .pane{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cg fill='none' stroke='%230d4a3a' stroke-opacity='0.13' stroke-width='1.4'%3E%3Cpath d='M30.0 300V120Q30.0 51.8 200 10Q370.0 51.8 370.0 120V300'/%3E%3Cpath d='M82.0 300V165Q82.0 115.4 200 85Q318.0 115.4 318.0 165V300'/%3E%3Cpath d='M125.0 300V205Q125.0 170.9 200 150Q275.0 170.9 275.0 205V300'/%3E%3Cpath d='M156.0 300V236Q156.0 213.7 200 200Q244.0 213.7 244.0 236V300'/%3E%3Cpath d='M177.0 300V258Q177.0 244.4 200 236Q223.0 244.4 223.0 258V300'/%3E%3Cpath d='M0 300L200 262L400 300M60 300L200 262L340 300M130 300L200 262L270 300'/%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center bottom;background-size:100% auto}
 </style>
 <style>
-#gateFx{position:fixed;inset:0;z-index:9000;pointer-events:none;perspective:1600px;display:none;overflow:hidden}
+#gateFx{position:fixed;inset:0;z-index:9000;pointer-events:none;perspective:1100px;perspective-origin:50% 55%;display:none;overflow:hidden}
 #gateFx.run{display:block}
-#gateFx .gd{position:absolute;top:0;bottom:0;width:50.5%;background-color:#0b231d;background-repeat:no-repeat;background-size:100% 100%;box-shadow:inset 0 0 0 2px rgba(233,196,106,.55),0 0 40px rgba(0,0,0,.6);backface-visibility:hidden;will-change:transform,opacity}
+#gateFx .gw{position:absolute;inset:0;transform-style:preserve-3d}
+#gateFx .gd{position:absolute;top:0;bottom:0;width:50.4%;transform-style:preserve-3d;will-change:transform,opacity}
 #gateFx .gd.l{left:0;transform-origin:left center}
 #gateFx .gd.r{right:0;transform-origin:right center}
-#gateFx .glow{position:absolute;left:50%;top:50%;width:12px;height:70%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,236,180,.95),rgba(255,214,120,.35) 40%,rgba(255,214,120,0) 70%);filter:blur(4px);opacity:0}
-html.stars-on .palace{position:absolute;opacity:.72;will-change:transform,opacity;animation:palGlow 9s ease-in-out infinite alternate}
-@keyframes palGlow{from{opacity:.55}to{opacity:.85}}
-@media (prefers-reduced-motion:reduce){html.stars-on .palace{animation:none}}
+#gateFx .face{position:absolute;inset:0;background-color:#0a1c25;background-repeat:no-repeat;background-size:100% 100%;box-shadow:inset 0 0 0 2px rgba(240,214,140,.6),inset 0 0 80px rgba(0,0,0,.55);backface-visibility:hidden}
+#gateFx .edge{position:absolute;top:0;bottom:0;width:18px;background:linear-gradient(90deg,#3b2f14,#8a6d2c 45%,#3b2f14)}
+#gateFx .l .edge{right:0;transform-origin:right center;transform:rotateY(-90deg)}
+#gateFx .r .edge{left:0;transform-origin:left center;transform:rotateY(90deg)}
+#gateFx .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.65));opacity:0}
+#gateFx .r .sh{background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.65))}
+#gateFx .glow{position:absolute;left:50%;top:50%;width:16px;height:80%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,244,214,.98),rgba(240,214,140,.45) 40%,rgba(127,214,196,0) 72%);filter:blur(5px);opacity:0}
 </style>
 <script>
-/* Sekmeye geçerken saray kapısından girme etkisi */
+/* Sekmeye geçerken: 3 boyutlu saray kapısı açılır, yıldızların arasından içeri uçulur */
 (function(){
   const rm=matchMedia('(prefers-reduced-motion: reduce)');
   function doorSVG(right){
-    const st=[];for(let r=0;r<9;r++)for(let c=0;c<3;c++)st.push(`<circle cx='${70+c*80}' cy='${300+r*52}' r='4.5' fill='%23e9c46a' fill-opacity='.55'/>`);
-    const g=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 800' preserveAspectRatio='none'><g ${right?"transform='translate(300 0) scale(-1 1)'":''}><rect x='0' y='0' width='300' height='800' fill='%230b231d'/><rect x='18' y='18' width='264' height='764' fill='none' stroke='%23e9c46a' stroke-opacity='.55' stroke-width='3'/><path d='M40 770V240Q40 120 290 60' fill='none' stroke='%23e9c46a' stroke-opacity='.7' stroke-width='4'/><path d='M62 770V250Q62 150 290 92' fill='none' stroke='%23e9c46a' stroke-opacity='.35' stroke-width='2'/>${st.join('')}<circle cx='270' cy='430' r='18' fill='none' stroke='%23e9c46a' stroke-width='4'/><circle cx='270' cy='412' r='5' fill='%23e9c46a'/></g></svg>`;
+    const st=[];for(let r=0;r<9;r++)for(let c=0;c<3;c++)st.push(`<circle cx='${70+c*80}' cy='${300+r*52}' r='4.5' fill='%23f0d68c' fill-opacity='.6'/>`);
+    const g=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 800' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' x2='1'><stop offset='0' stop-color='%230a1c25'/><stop offset='.6' stop-color='%23113039'/><stop offset='1' stop-color='%23163b40'/></linearGradient></defs><g ${right?"transform='translate(300 0) scale(-1 1)'":''}><rect width='300' height='800' fill='url(%23w)'/><rect x='18' y='18' width='264' height='764' fill='none' stroke='%23f0d68c' stroke-opacity='.6' stroke-width='3'/><path d='M40 770V240Q40 120 290 60' fill='none' stroke='%23f0d68c' stroke-opacity='.75' stroke-width='4'/><path d='M62 770V250Q62 150 290 92' fill='none' stroke='%237fd6c4' stroke-opacity='.35' stroke-width='2'/>${st.join('')}<circle cx='270' cy='430' r='18' fill='none' stroke='%23f0d68c' stroke-width='4'/><circle cx='270' cy='412' r='5' fill='%23f0d68c'/></g></svg>`;
     return `url("data:image/svg+xml,${g.replace(/</g,'%3C').replace(/>/g,'%3E')}")`}
   let fx=null,busy=false;
   function ensure(){if(fx)return fx;fx=document.createElement('div');fx.id='gateFx';fx.setAttribute('aria-hidden','true');
-    fx.innerHTML='<div class="gd l"></div><div class="gd r"></div><div class="glow"></div>';
-    fx.querySelector('.l').style.backgroundImage=doorSVG(false);fx.querySelector('.r').style.backgroundImage=doorSVG(true);document.body.appendChild(fx);return fx}
-  function enter(){if(busy||rm.matches||!Element.prototype.animate)return;busy=true;const f=ensure(),L=f.querySelector('.l'),R=f.querySelector('.r'),G=f.querySelector('.glow');f.classList.add('run');
-    const pal=window.__palace&&document.documentElement.classList.contains('stars-on')?window.__palace:null;
-    if(pal)pal.animate([{transform:'scale(1)',opacity:.75},{transform:'scale(2.8)',opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).finished.then(()=>{pal.animate([{transform:'scale(.86)',opacity:0},{transform:'scale(1)',opacity:.75}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'}).finished.then(()=>pal.getAnimations().forEach(a=>{if(a.effect&&a.effect.getKeyframes().length===2&&a.playState==='finished')a.cancel()}))});
-    const o={duration:140,fill:'forwards',easing:'ease-out'};
-    L.animate([{opacity:0,transform:'rotateY(0)'},{opacity:1,transform:'rotateY(0)'}],o);R.animate([{opacity:0,transform:'rotateY(0)'},{opacity:1,transform:'rotateY(0)'}],o);
-    G.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],{duration:760,delay:120,easing:'ease-out'});
-    const sw={duration:640,delay:170,fill:'forwards',easing:'cubic-bezier(.55,.05,.3,1)'};
-    L.animate([{transform:'rotateY(0)',opacity:1},{transform:'rotateY(-104deg)',opacity:.0}],sw);
-    const last=R.animate([{transform:'rotateY(0)',opacity:1},{transform:'rotateY(104deg)',opacity:.0}],sw);
-    last.finished.then(()=>{f.classList.remove('run');L.getAnimations().forEach(a=>a.cancel());R.getAnimations().forEach(a=>a.cancel());busy=false}).catch(()=>{busy=false})}
+    fx.innerHTML='<div class="gw"><div class="gd l"><div class="face"></div><div class="edge"></div><div class="sh"></div></div><div class="gd r"><div class="face"></div><div class="edge"></div><div class="sh"></div></div></div><div class="glow"></div>';
+    fx.querySelector('.l .face').style.backgroundImage=doorSVG(false);fx.querySelector('.r .face').style.backgroundImage=doorSVG(true);document.body.appendChild(fx);return fx}
+  function tabsInfo(){const all=[...document.querySelectorAll('#tabs .stab')];const i=all.findIndex(b=>b.classList.contains('on')||b.getAttribute('aria-selected')==='true');return{i:Math.max(0,i),n:all.length}}
+  function poseNow(){const t=tabsInfo();window.SKY&&SKY.pose(t.i,t.n)}
+  function enter(){if(busy||rm.matches||!Element.prototype.animate)return;busy=true;const f=ensure(),GW=f.querySelector('.gw'),L=f.querySelector('.l'),R=f.querySelector('.r'),G=f.querySelector('.glow');f.classList.add('run');
+    if(window.SKY){SKY.warp(1000);SKY.fly()}
+    const fin={fill:'forwards'};
+    for(const d of [L,R])d.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out',...fin});
+    GW.animate([{transform:'translateZ(0)'},{transform:'translateZ(0)',offset:.25},{transform:'translateZ(260px)'}],{duration:900,easing:'cubic-bezier(.5,0,.6,1)',...fin});
+    G.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:820,delay:140,easing:'ease-out'});
+    const sw={duration:700,delay:180,easing:'cubic-bezier(.55,.05,.3,1)',...fin};
+    L.animate([{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-112deg)',opacity:.0}],sw);
+    for(const s of f.querySelectorAll('.sh'))s.animate([{opacity:0},{opacity:1}],sw);
+    const last=R.animate([{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(112deg)',opacity:.0}],sw);
+    last.finished.then(()=>{f.classList.remove('run');f.querySelectorAll('*').forEach(e=>e.getAnimations().forEach(a=>a.cancel()));busy=false}).catch(()=>{busy=false})}
   document.addEventListener('click',e=>{const b=e.target.closest('#tabs .stab');if(!b)return;
     if(b.classList.contains('on')||b.getAttribute('aria-selected')==='true')return;enter()},true);
-  window.palaceEnter=enter;
+  const tb=document.getElementById('tabs');if(tb)new MutationObserver(poseNow).observe(tb,{subtree:true,attributes:true,attributeFilter:['class','aria-selected']});
+  setTimeout(poseNow,300);window.palaceEnter=enter;
 })();
 </script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller;addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{}));
