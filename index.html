@@ -2800,6 +2800,65 @@ async function initStudies(){
 loadAll().catch(e=>{$('#main').innerHTML='<div class="load">Veriler yüklenemedi: '+esc(e.message)+'</div>'});
 }
 </script>
+<style>
+html.stars-on{background:#030508}
+html.stars-on body{background:transparent}
+html.stars-on #bagliFr,html.stars-on #incilFr{background:transparent}
+html.stars-on .pane{background:radial-gradient(ellipse at 15% 20%,rgba(120,70,210,.22),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(30,120,200,.2),transparent 55%),radial-gradient(ellipse at 60% 40%,rgba(20,150,140,.12),transparent 50%),#060b10;isolation:isolate}
+html.stars-on .pane::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 600px);background:var(--startile) repeat;opacity:.75;z-index:-1;pointer-events:none;will-change:transform;animation:skyTile 90s linear infinite}
+@media (prefers-reduced-motion:reduce){html.stars-on .pane::before{animation:none}}
+html.stars-on .side{background:rgba(18,27,25,.78)}
+html.stars-on .card{background:rgba(22,32,29,.82)}
+</style>
+<style>
+#starsky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 115%,#0c1726 0%,#060a10 55%,#030508 100%)}
+#starsky .neb{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform;animation:skyNeb 140s ease-in-out infinite alternate}
+#starsky .sl{position:absolute;left:0;top:0;width:100%;height:200%;will-change:transform;animation:skyDrift 300s linear infinite}
+#starsky .sl.near{animation-duration:170s}
+#starsky .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(190,210,255,.65);opacity:.2;animation:skyTw 5s ease-in-out infinite}
+#starsky .shoot{position:absolute;top:12%;left:60%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;transform:rotate(-28deg);animation:skyShoot 17s linear infinite}
+#starsky .shoot.s2{top:38%;left:15%;animation-delay:9s;animation-duration:23s}
+@keyframes skyDrift{to{transform:translate3d(0,-50%,0)}}
+@keyframes skyTile{to{transform:translate3d(0,-600px,0)}}
+@keyframes skyNeb{0%{transform:translate3d(-4%,-3%,0) scale(1) rotate(0deg)}100%{transform:translate3d(4%,3%,0) scale(1.1) rotate(8deg)}}
+@keyframes skyTw{0%,100%{opacity:.12;transform:scale(.55)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes skyShoot{0%,93%{opacity:0;translate:0 0}94%{opacity:1}100%{opacity:0;translate:-260px 140px}}
+@media (prefers-reduced-motion:reduce){#starsky *{animation:none!important}}
+</style>
+<script>
+/* Hareketli yıldız bulutları: yalnız koyu temada, siyah görünen zeminlerde */
+(function(){
+  const R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');let box=null,W=0,H=0,t=0;
+  function dark(){let th=R.getAttribute('data-theme');try{if(!th&&window.parent!==window)th=parent.document.documentElement.getAttribute('data-theme')}catch(e){}return th==='dark'||(th!=='light'&&mq.matches)}
+  function stars(c,w,h,n,maxR){const d=Math.min(1.5,devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*2*d);const x=c.getContext('2d');x.scale(d,d);
+    const cols=['#ffffff','#dfe8ff','#ffeccf','#cfe0ff','#fff6e0'];
+    for(let i=0;i<n;i++){const px=Math.random()*w,py=Math.random()*h,r=Math.pow(Math.random(),3)*maxR+.35,a=.3+Math.random()*.6,col=cols[i%cols.length];
+      for(const oy of [0,h]){x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py+oy,r,0,6.3);x.fill();
+        if(r>1.25){const g=x.createRadialGradient(px,py+oy,0,px,py+oy,r*4);g.addColorStop(0,'rgba(200,215,255,.35)');g.addColorStop(1,'rgba(200,215,255,0)');x.globalAlpha=a*.8;x.fillStyle=g;x.beginPath();x.arc(px,py+oy,r*4,0,6.3);x.fill()}}}}
+  function nebula(c,w,h){const s=.35;c.width=Math.round(w*1.5*s);c.height=Math.round(h*1.5*s);const x=c.getContext('2d');x.globalCompositeOperation='lighter';
+    const C=[[120,70,210],[40,110,220],[20,150,140],[210,60,140],[90,60,180],[30,90,170]];const m=Math.max(c.width,c.height);
+    for(let i=0;i<9;i++){const [r,g,b]=C[i%C.length],cx=Math.random()*c.width,cy=Math.random()*c.height,rad=m*(.18+Math.random()*.32),a=.10+Math.random()*.12;
+      const gr=x.createRadialGradient(cx,cy,0,cx,cy,rad);gr.addColorStop(0,`rgba(${r},${g},${b},${a})`);gr.addColorStop(.55,`rgba(${r},${g},${b},${a*.45})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,c.width,c.height)}
+    for(let i=0;i<260;i++){x.globalAlpha=.25+Math.random()*.5;x.fillStyle='#fff';x.fillRect(Math.random()*c.width,Math.random()*c.height,1,1)}}
+  function tile(){const T=600,c=document.createElement('canvas'),d=Math.min(1.5,devicePixelRatio||1);c.width=c.height=Math.round(T*d);const x=c.getContext('2d');x.scale(d,d);
+    for(let i=0;i<150;i++){const px=Math.random()*T,py=Math.random()*T,r=Math.pow(Math.random(),3)*1.5+.35;x.globalAlpha=.3+Math.random()*.6;x.fillStyle=i%4?'#fff':'#dfe8ff';
+      for(const ox of [-T,0,T])for(const oy of [-T,0,T]){x.beginPath();x.arc(px+ox,py+oy,r,0,6.3);x.fill()}}
+    try{R.style.setProperty('--startile',`url(${c.toDataURL('image/png')})`)}catch(e){}}
+  function build(){W=innerWidth;H=innerHeight;box.innerHTML='';
+    const nb=document.createElement('canvas');nb.className='neb';nebula(nb,W,H);box.appendChild(nb);
+    const far=document.createElement('canvas');far.className='sl';stars(far,W,H,Math.round(W*H/2600),1.1);box.appendChild(far);
+    const near=document.createElement('canvas');near.className='sl near';stars(near,W,H,Math.round(W*H/16000),2);box.appendChild(near);
+    for(let i=0;i<Math.min(26,Math.round(W*H/26000));i++){const d=document.createElement('i');d.className='tw';d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';d.style.animationDelay=(-Math.random()*5).toFixed(2)+'s';d.style.animationDuration=(3.5+Math.random()*4).toFixed(2)+'s';box.appendChild(d)}
+    for(const k of ['shoot','shoot s2']){const s=document.createElement('i');s.className=k;box.appendChild(s)}}
+  function sync(){const on=dark();R.classList.toggle('stars-on',on);
+    if(on&&!box){tile();box=document.createElement('div');box.id='starsky';box.setAttribute('aria-hidden','true');document.body.prepend(box);build()}
+    else if(!on&&box){box.remove();box=null}}
+  addEventListener('resize',()=>{if(!box)return;clearTimeout(t);t=setTimeout(()=>{if(Math.abs(innerWidth-W)>80||innerHeight-H>160)build()},400)});
+  mq.addEventListener?.('change',sync);new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['data-theme']});
+  try{if(window.parent!==window)new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+  if(document.body)sync();else addEventListener('DOMContentLoaded',sync);
+})();
+</script>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller;addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{}));
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(document.getElementById('upbar'))return;const b=document.createElement('div');b.id='upbar';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#14532d;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);font:600 15px Noto Sans,sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Yeni sürüm hazır <button style=\'border:0;border-radius:8px;padding:6px 12px;background:#facc15;color:#1a1a1a;font:700 14px Noto Sans,sans-serif\'>Yenile</button>';b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b)})}</script>
 </body>

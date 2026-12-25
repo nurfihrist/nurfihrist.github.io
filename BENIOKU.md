@@ -1,6 +1,6 @@
 # Play Store sürümü – Yükleme rehberi
 
-Bu klasör, "Dijital-Kuran-Risale-i Nur-Kapsamlı-Atıflı-Fihrist-Çalışması" uygulamasının claude.ai dışında, kendi başına çalışan sürümüdür (sürüm: fihrist-v64, 21 Aralık 2026).
+Bu klasör, "Dijital-Kuran-Risale-i Nur-Kapsamlı-Atıflı-Fihrist-Çalışması" uygulamasının claude.ai dışında, kendi başına çalışan sürümüdür (sürüm: fihrist-v65, 21 Aralık 2026).
 
 İçinde claude.ai'deki uygulamanın bütün bölümleri var: sekmeler, Kur'ân, Taşlar (güncel Külliyat fihristi), Bağlı taşlar, Nur Kütüphanesi, Kitaplar, Felsefe, Videolar, Kelime Avı, Uygulamalar, Notlarım, yazı büyütme ve animasyonlar. claude.ai'de eklediğiniz videolar, linkler, vecizeler ve taş bağlantıları da dosya olarak içinde.
 
@@ -105,6 +105,6 @@ Klasörde 144 dosya var. Tarayıcıdan yükleme hem 100 dosya sınırına takıl
 - `konupay.json`
 - `taslink.json`
 
-Başka dosya değişirse `sw.js` dosyasının 2. satırındaki sürümü bir artırın (`fihrist-v64` → `fihrist-v46`).
+Başka dosya değişirse `sw.js` dosyasının 2. satırındaki sürümü bir artırın (`fihrist-v65` → `fihrist-v46`).
 
 Play Store'a yeni `.aab` yüklemek yalnız uygulamanın adı, simgesi veya Package ayarları değişince gerekir.
