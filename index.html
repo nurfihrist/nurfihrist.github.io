@@ -412,7 +412,7 @@ mark.hl{color:#1a2420;border-radius:3px;padding:0 1px;box-decoration-break:clone
 .intyp{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--chip)}.it-A{color:light-dark(#2a5aa6,#93b2e6)}.it-G{color:light-dark(#9a5b00,#e8b562)}.it-P{color:var(--green)}.it-Z{color:light-dark(#6b3c97,#c7a3ea)}.it-R{color:var(--muted)}
 .indraft{font-family:Georgia,"Times New Roman",serif;background:var(--paper);border-radius:8px;padding:10px 12px}.indraft p{margin:0 0 8px}.inobj{font-size:14px;border-left:3px solid var(--red);padding-left:10px;margin-top:8px;display:grid;gap:4px}
 .inkv{display:grid;grid-template-columns:10em minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:15px}@media(max-width:600px){.inkv{grid-template-columns:1fr}}
-.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}</style>
+.card.kut .kact{border:0;background:none;color:inherit;padding:0;border-radius:0;white-space:normal;flex:0 1 auto;min-height:0;cursor:auto}.card.kut .kact:hover{background:none;color:inherit}@media(max-width:640px){.card.kut{flex-wrap:wrap}.card.kut .vl{flex-basis:100%}.card.kut .th{width:72px}.card.kut .kact{width:100%;justify-content:flex-start}}.pa-hd{padding-top:20px!important}.pa-no{position:absolute;top:3px;left:12px;font:700 11px/1.2 "Noto Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.22);padding:1px 8px;border-radius:999px;pointer-events:none}</style>
 </head>
 <body>
 <header class="top">
@@ -1485,7 +1485,8 @@ function paneHTML(p,k){const c=p.t.k==='a'?paneAyah(p.t.s,p.t.a):p.t.k==='i'?pan
    <span class="pa-acts"><button class="pa-b" data-pnote="${p.id}" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button><button class="pa-b${p.fOpen?' on':''}" data-pfind="${p.id}" title="Bu pencerede ara (Ctrl+F)" aria-label="Bu pencerede ara">🔍</button><button class="pa-b" data-popen="${p.id}" title="Sayfada aç: bu âyetin ya da taşın tam sayfası" aria-label="Sayfada aç">↗ Sayfa</button>${PANES.length>1?`<button class="pa-b" data-pall="1" title="Bütün pencereleri kapat">Hepsini kapat</button>`:''}<button class="pa-b pa-mn" data-pmin="${p.id}" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="pa-b pa-x" data-pclose="${p.id}" title="Kapat" aria-label="Kapat">✕</button></span></div>
    ${p.fOpen?`<div class="pa-find"><input class="pa-fin" data-pid="${p.id}" type="search" value="${esc(p.q||'')}" placeholder="Bu pencerede ara… (Arapça da olur)" aria-label="Bu pencerede ara" autocomplete="off"><span class="pa-cnt" aria-live="polite"></span><button class="pa-fb" data-pfnav="-1" data-pid="${p.id}" title="Önceki (Shift+Enter)" aria-label="Önceki bulunan">▲</button><button class="pa-fb" data-pfnav="1" data-pid="${p.id}" title="Sonraki (Enter)" aria-label="Sonraki bulunan">▼</button><button class="pa-fb" data-pfx="${p.id}" title="Aramayı kapat (Esc)" aria-label="Aramayı kapat">✕</button></div>`:''}
    <div class="pa-bd">${c.body}</div>`}
-function paneFill(p){const k=PANES.indexOf(p);p.el.innerHTML=paneHTML(p,k);hlPane(p);if(p.fOpen&&p.q)pfApply(p,false);
+function paneNo(p,k){const hd=p.el.querySelector('.pa-hd');if(!hd)return;let b=hd.querySelector('.pa-no');if(!b){b=document.createElement('span');b.className='pa-no';b.setAttribute('aria-hidden','true');hd.prepend(b)}b.textContent=(k+1)+'. pencere';p.el.setAttribute('aria-label',(k+1)+'. pencere')}
+function paneFill(p){const k=PANES.indexOf(p);p.el.innerHTML=paneHTML(p,k);hlPane(p);paneNo(p,k);if(p.fOpen&&p.q)pfApply(p,false);
   if(p.wait){(p.t.k==='i'?inLoadFor(p.t.r):loadChunk(Math.floor(p.t.i/CH))).then(()=>{if(PANES.includes(p)){const sc=p.el.querySelector('.pa-bd')?.scrollTop||0;paneFill(p);p.el.querySelector('.pa-bd').scrollTop=sc}})}}
 function panePlace(p,rect){const vw=innerWidth,vh=innerHeight,W=p.el.offsetWidth,Hh=p.el.offsetHeight,top=(document.querySelector('.top')?.offsetHeight||60)+8;
   let x;if(rect.right+10+W<=vw-6)x=rect.right+10;else if(rect.left-10-W>=6)x=rect.left-10-W;else x=Math.min(Math.max(6,rect.left+28),vw-W-6);
@@ -1493,7 +1494,7 @@ function panePlace(p,rect){const vw=innerWidth,vh=innerHeight,W=p.el.offsetWidth
   if(rect.isPane&&x===Math.min(Math.max(6,rect.left+28),vw-W-6))y=Math.min(Math.max(top,rect.top+34),vh-Hh-8);
   p.el.style.left=x+'px';p.el.style.top=y+'px'}
 function paneRelabel(){PANES.forEach((p,k)=>{const hd=p.el.querySelector('.pa-hd');if(!hd)return;const has=!!hd.querySelector('[data-pall]');if(has!==(PANES.length>1)||(!!hd.querySelector('.pa-back'))!==(k>0)){const sc=p.el.querySelector('.pa-bd').scrollTop;paneFill(p);p.el.querySelector('.pa-bd').scrollTop=sc}
-  p.el.classList.toggle('pa-last',k===PANES.length-1)})}
+  p.el.classList.toggle('pa-last',k===PANES.length-1);paneNo(p,k)})}
 function paneOpen(t,src){pvHide();
   const ex=PANES.findIndex(p=>p.t.go===t.go);
   if(ex>=0){const [p]=PANES.splice(ex,1);PANES.push(p);p.el.classList.remove('pa-min');paneRelabel();paneLayout();paneFlash(p);return}
