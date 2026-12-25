@@ -25,6 +25,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sideTg{float:right;margin:-4px -4px 6px 8px;border:1px solid var(--line);background:#fff;color:inherit;border-radius:999px;padding:4px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#sideTg:hover{border-color:currentColor}
+main{transition:grid-template-columns .25s ease}
+main.side-off{grid-template-columns:minmax(0,1fr) 48px}
+main.side-off #side{padding:10px 4px;overflow:hidden}
+main.side-off #side>:not(#sideTg){display:none}
+main.side-off #sideTg{float:none;margin:0 auto;display:block;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 6px;white-space:nowrap}
+@media (max-width:980px){main.side-off{grid-template-columns:1fr}main.side-off #side{padding:8px 16px}main.side-off #sideTg{writing-mode:horizontal-tb;transform:none;margin:0}}
 </style>
 </head>
 <body>
@@ -112,6 +120,7 @@ svg#map{display:block;width:100%}
 <main>
   <div id="mapwrap"><div id="loading">Harita yükleniyor…</div><svg id="map" role="img" aria-label="Seçili bölümün taşları ve külliyattaki bağları"></svg></div>
   <aside id="side">
+    <button type="button" id="sideTg" aria-expanded="true" title="Toplananlar ve notlar bölümünü kapat">» Kapat</button>
     <h2 id="colh">Toplananlar ve notlar</h2>
     <p class="hint">Bir taşa dokunun; renkli bir pencere açılır. “Topla” ile taşı buraya alın, sağ/sol yolunu seçin, notunuzu yazın.</p>
     <p id="store">Notlar yükleniyor…</p>
@@ -762,6 +771,13 @@ fetch('index.json').then(r=>r.json()).then(async ix=>{
 }).catch(()=>{ $('#sum').textContent='Külliyat verisi yüklenemedi.'; });
 addEventListener('hashchange',()=>{ const k=location.hash.slice(1); if(IDX&&IDX.units.some(u=>u.k===k)&&(!U||U.key!==k)) loadUnit(k); });
 }
+</script>
+<script>
+(function(){const m=document.querySelector('main'),b=document.getElementById('sideTg');if(!m||!b)return;
+  const set=(off,save)=>{m.classList.toggle('side-off',off);b.setAttribute('aria-expanded',String(!off));b.textContent=off?'« Toplananlar ve notlar':'» Kapat';b.title=off?'Toplananlar ve notlar bölümünü aç':'Toplananlar ve notlar bölümünü kapat';
+    if(save)try{localStorage.setItem('bagli_side_off',off?'1':'0')}catch(e){}setTimeout(()=>dispatchEvent(new Event('resize')),280)};
+  let off=false;try{off=localStorage.getItem('bagli_side_off')==='1'}catch(e){}set(off,false);
+  b.addEventListener('click',()=>set(!m.classList.contains('side-off'),true))})();
 </script>
 </body>
 </html>
