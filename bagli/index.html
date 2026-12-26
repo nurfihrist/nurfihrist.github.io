@@ -644,7 +644,7 @@ function paraCuts(t){const cuts=[];if(!t||t.length<380)return{cuts,leads:[]};
 // ---------- düzenleyici notlarını gizleme (yalnız görünüm; veri olduğu gibi durur) ----------
 const EDN_KEY='fihrist_ednot';
 function edShow(){return false}
-const ED_KEEP=/Kardeşiniz S\s?a\s?i\s?d|^Not: Bu Müdafaa ve temyiz lâyihası/;
+const ED_KEEP=/^Not: Emin ve Küçük Husrev|^Not: Bu Müdafaa ve temyiz lâyihası/;
 function edRanges(t){const r=[];if(!t||t.indexOf('Not:')<0)return r;const st=[];let k=-1;
   while((k=t.indexOf('Not:',k+1))>=0){if(k===0||/[\s.»”)\]]/.test(t[k-1]))st.push(k)}
   for(let j=0;j<st.length;j++){const a=st[j],b=j+1<st.length?st[j+1]:t.length;if(!ED_KEEP.test(t.slice(a,b)))r.push([a,b])}return r}
