@@ -50,6 +50,8 @@ body.menu-off #menuTg{margin-left:auto}
 .quote .pbr{display:block;height:.55em}.quote .pin{display:inline-block;width:1.3em}
 #gq{position:fixed;z-index:200;width:380px;max-width:calc(100vw - 16px);max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}#gq[hidden]{display:none}.gq-h{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px;border-bottom:1px solid var(--line,#ccc)}.gq-x{margin-left:auto;border:0;background:none;color:inherit;font-size:15px;cursor:pointer}.gq-l{overflow:auto;padding:6px}.gq-it{display:block;width:100%;text-align:start;border:1px solid var(--line,#ccc);background:var(--bg,#fafafa);color:inherit;border-radius:9px;padding:7px 9px;margin:0 0 5px;cursor:pointer;font:13.5px/1.4 'Noto Sans',system-ui,sans-serif}.gq-it:hover{border-color:var(--gold,#c9a227)}.gq-it span{display:block}.gq-it small{display:block;opacity:.7;font-size:12px;margin-top:2px}.gq-no{display:inline!important;color:#b8892a;font-weight:700;font-size:12px}
 .tno{color:#b8892a;font-weight:700}
+#relp{position:fixed;z-index:200;width:420px;max-width:calc(100vw - 16px);max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--paper,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}#relp[hidden]{display:none}.bkbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkg{display:contents}.bkc{border-color:var(--line)}.bkc i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.bkc[aria-pressed=false]{opacity:.45;text-decoration:line-through}.relc{background:rgba(201,162,39,.12)}.tymenu{position:relative}.tymenu>summary{list-style:none;cursor:pointer}.tymenu>summary::-webkit-details-marker{display:none}.tymenu>#types{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:max-content;max-width:min(560px,90vw);background:var(--paper,#fff);border:1px solid var(--line,#ccc);border-radius:10px;padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;flex-wrap:wrap;gap:6px}
+#hlpal{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}#hlpal .hsep{width:1px;height:22px;background:var(--line);flex:none}#hlpal button.ha{width:auto;height:32px;border-radius:999px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px Inter,sans-serif;flex:none}#hlpal button.ha[hidden]{display:none}#hlpal button.ha-ai{background:linear-gradient(135deg,#ffe066,#ffb020 55%,#ff7a1a);color:#3a2100;border:0;font-weight:800}#hlpal button.ha-dr{background:#3b5bdb;color:#fff;border-color:#3b5bdb}@media(max-width:480px){#hlpal button{width:28px;height:28px}#hlpal button.ha{height:30px;padding:0 10px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -93,7 +95,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <header>
   <h1>Bağlı taşlar · <span id="uname">İkinci Şua</span></h1>
   <p id="sum">Külliyat yükleniyor…</p>
-  <div class="bar" id="types"></div>
+  <div class="bar bkbar"><span class="bkg" id="bk"></span><span class="bkg" id="bkrel"></span><details class="tymenu"><summary class="chip">Bağ türü ▾</summary><div class="bar" id="types"></div></details></div>
 </header>
 
 <style>
@@ -258,6 +260,10 @@ header .chip i{width:13px;height:3px}
 {
 const TYPES=[['Açık atıf','--ad'],['Aynı ders','--ders'],['Aynı kavram','--kav'],['Aynı âyet','--ayet'],['İcmal','--icm'],['İç bağ','--ic'],['Benim bağım','--mine']];
 const col=t=>`var(${(TYPES.find(x=>x[0]===t)||[0,'--icm'])[1]})`;
+const BKCOL=['#2e8754','#b4473f','#2f6fd6','#c07a12','#8b5cf6','#0f9488','#e0592a','#d6337a','#5f9e1a','#0b84c6','#a37b00','#6d4bd8','#c2410c','#16a34a'];
+let BOFF=new Set();
+function bkColor(b){const L=(typeof COLS!=='undefined'?COLS.flatMap(c=>c[1]):[]);let k=L.indexOf(b);if(k<0){let h=0;for(const ch of String(b))h=(h*31+ch.charCodeAt(0))|0;k=Math.abs(h)%BKCOL.length}return BKCOL[k%BKCOL.length]}
+function bkIn(bk){const w=String(bk).replace(/\s*\(.*\)$/,'');const low=w.toLocaleLowerCase('tr');const vs=low.match(/[aıoueiöüâîû]/g)||['a'];const v=vs[vs.length-1];const back=/[aıouâû]/.test(v);const last=low.slice(-1);const vowelEnd=/[aıoueiöüâîû]/.test(last);const hard=/[fstkçşhp]/.test(last);const n=vowelEnd&&/\s/.test(w)&&/(sı|si|su|sü)$/.test(low)?'n':'';return `${w}’${n}${hard?'t':'d'}${back?'a':'e'}ki bağlar`}
 const PAL=['#1e4f8a','#1f5e4b','#5b6b1f','#6b3fa0','#9a5b13','#0f766e','#9f1d35','#3f4aa8'];
 let ORDER=[]; const WMAX=12;
 const mobile=()=>matchMedia('(max-width:760px)').matches;
@@ -384,9 +390,29 @@ async function loadUnit(k,keepSel){
   $('#sum').textContent=`${meta.b} · ${inner.length} taş${meta.r?' (s. '+meta.r+')':''}; külliyatta ${ex} taşa ${U.edges.length} bağla bağlı. Bir taşa dokunun; renkli bir pencerede metni, bağları, notu ve kendi bağınız açılır.`;
   $('#loading').style.display='none';
   if(!EMB){ try{ if(location.hash!=='#'+k) history.replaceState(null,'','#'+k); }catch(e){} }
-  draw();
+  draw(); try{bkBar()}catch(e){}
 }
 
+/* ================= kitap düğmeleri ================= */
+function bkBar(){const host=$('#bk');if(!host||!U)return;const drawable=new Set(COLS.flatMap(c=>c[1]));const cnt=new Map();U.nodes.forEach(n=>{if('grp' in n||!n.book||!drawable.has(n.book))return;cnt.set(n.book,(cnt.get(n.book)||0)+1)});
+  const ord=COLS.flatMap(c=>c[1]);const L=[...cnt].sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
+  host.innerHTML=(L.length?L.map(([bk,n])=>`<button class="chip bkc" aria-pressed="${!BOFF.has(bk)}" data-bk="${esc(bk)}" title="Tıklayın: göster / gizle · Çift tıklayın: yalnız bu kitap"><i style="background:${bkColor(bk)}"></i>${esc(bkIn(bk))} <b>${n}</b></button>`).join(''):'<span class="muted" style="font-size:13px">Bu bölümün başka kitaplarda bağı yok.</span>')+(BOFF.size?`<button class="chip" data-bkall="1" title="Bütün kitapları göster">Hepsi</button>`:'');
+  relLoad()}
+function bkSync(){const host=$('#bk');host.querySelectorAll('[data-bk]').forEach(x=>x.setAttribute('aria-pressed',String(!BOFF.has(x.dataset.bk))));let all=host.querySelector('[data-bkall]');if(BOFF.size&&!all){all=document.createElement('button');all.className='chip';all.dataset.bkall='1';all.title='Bütün kitapları göster';all.textContent='Hepsi';host.appendChild(all)}else if(!BOFF.size&&all)all.remove()}
+$('#bk').addEventListener('click',e=>{const a=e.target.closest('[data-bkall]');if(a){BOFF.clear();bkSync();draw();return}const c=e.target.closest('[data-bk]');if(!c)return;const bk=c.dataset.bk;BOFF.has(bk)?BOFF.delete(bk):BOFF.add(bk);bkSync();draw()});
+$('#bk').addEventListener('dblclick',e=>{const c=e.target.closest('[data-bk]');if(!c)return;const bk=c.dataset.bk;BOFF=new Set([...$('#bk').querySelectorAll('[data-bk]')].map(x=>x.dataset.bk).filter(x=>x!==bk));bkSync();draw()});
+const REL={};let relKey='';const relBox=document.createElement('div');relBox.id='relp';relBox.hidden=true;document.body.appendChild(relBox);
+const RELS=[['quran','📗 Kur’ân-ı Kerîm','âyet'],['incil','📜 İncil','pasaj'],['kitap','📚 Kitaplar','yer'],['konu','◆ Konular','konu'],['eser','🏛 İslam ve Felsefe','bölüm']];
+async function relLoad(){const host=$('#bkrel');if(!host||!U)return;let P=null;try{P=window.parent!==window&&window.parent.fhRelated}catch(e){}if(!P){host.innerHTML='';return}
+  const k=U.key;relKey=k;if(!REL[k]){host.innerHTML='<span class="muted" style="font-size:12.5px">diğer kitaplar yükleniyor…</span>';const ids=U.nodes.filter(n=>'grp' in n).map(n=>n.id);try{REL[k]=await P(ids)}catch(e){REL[k]={}}if(relKey!==k)return}
+  const R=REL[k];host.innerHTML=RELS.map(([id,t])=>{const n=(R[id]||[]).length;return n?`<button class="chip relc" data-rel="${id}" title="Bu bölümdeki taşlarla ilgili ${t} kayıtları">${t} <b>${n}</b></button>`:''}).join('')}
+$('#bkrel').addEventListener('click',e=>{const c=e.target.closest('[data-rel]');if(!c||!U)return;const R=REL[U.key]||{};const id=c.dataset.rel,def=RELS.find(x=>x[0]===id);const L=R[id]||[];
+  relBox.innerHTML=`<div class="gq-h"><b>${def[1]} · ${L.length} ${def[2]}</b><span class="muted" style="font-size:12px">· bu bölümün taşlarıyla ilgili</span><button type="button" class="gq-x" aria-label="Kapat">✕</button></div><div class="gq-l">${L.slice(0,300).map(x=>`<button type="button" class="gq-it" data-relgo="${esc(x.go)}"><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`).join('')}</div>`;
+  const r=c.getBoundingClientRect();relBox.style.top=(r.bottom+6)+'px';relBox.style.left=Math.max(8,Math.min(r.left,innerWidth-420))+'px';relBox.hidden=false});
+relBox.addEventListener('click',e=>{if(e.target.closest('.gq-x')){relBox.hidden=true;return}const it=e.target.closest('[data-relgo]');if(it){relBox.hidden=true;try{window.parent.fhRelOpen(it.dataset.relgo)}catch(er){}}});
+document.addEventListener('pointerdown',e=>{if(!relBox.hidden&&!relBox.contains(e.target)&&!e.target.closest('#bkrel'))relBox.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')relBox.hidden=true});
+document.addEventListener('pointerdown',e=>{const d=document.querySelector('details.tymenu[open]');if(d&&!d.contains(e.target))d.open=false});
 /* ================= filters ================= */
 const tb=$('#types');
 tb.innerHTML=TYPES.map(([t,v])=>`<button class="chip" aria-pressed="true" data-t="${esc(t)}"><i style="background:var(${v})"></i>${esc(t)}</button>`).join('');
@@ -431,7 +457,7 @@ function layout(Wd){
   const colsX=[0,1,2].map(i=>i*colW+5).concat([0,1,2].map(i=>sx+spineW+20+i*colW+5));
   const allAdj=id=>[...(adj[id]||[]).map(o=>o.other),...myEdges().filter(e=>e.s===id||e.t===id).map(e=>e.s===id?e.t:e.s)];
   COLS.forEach(([name,books],gi)=>{
-    const ns=[...extIds].map(id=>N[id]).filter(n=>n&&books.includes(n.book));
+    const ns=[...extIds].map(id=>N[id]).filter(n=>n&&books.includes(n.book)&&!BOFF.has(n.book));
     ns.forEach(n=>{const ys=allAdj(n.id).map(o=>P[o]).filter(Boolean).map(p=>p.y);n._t=ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:40;});
     ns.sort((a,b)=>a._t-b._t);
     let cy=40;
@@ -464,7 +490,8 @@ function draw(){
     if(!on.has(e.type)) return;
     if(e.type==='İç bağ'&&ord[e.s]!==undefined&&ord[e.t]!==undefined&&Math.abs(ord[e.s]-ord[e.t])===1) return;
     const d=path(e); if(!d) return;
-    h+=`<path class="edge${sel&&(e.s===sel||e.t===sel)?' on':''}" d="${d}" stroke="${col(e.type)}"/>`;
+    const exN=!L.iset.has(e.s)?N[e.s]:!L.iset.has(e.t)?N[e.t]:null;
+    h+=`<path class="edge${sel&&(e.s===sel||e.t===sel)?' on':''}" d="${d}" stroke="${exN?bkColor(exN.book):bkColor(U.book)}"/>`;
   });
   if(on.has('Benim bağım')) myEdges().forEach(e=>{ const d=path(e); if(d) h+=`<path class="edge mine${sel&&(e.s===sel||e.t===sel)?' on':''}" d="${d}" stroke="var(--mine)"/>`; });
   Object.keys(P).forEach(id=>{
@@ -477,7 +504,7 @@ function draw(){
     let mk='';
     if(v&&v.c) mk+=`<circle class="mk" cx="${p.x+p.w-9}" cy="${p.y+p.h/2}" r="4.5" fill="var(--gold)"/>`;
     if(v&&v.n) mk+=`<rect class="mk" x="${p.x+p.w-(v.c?22:13)}" y="${p.y+p.h/2-4}" width="8" height="8" rx="1.5" fill="var(--navy)"/>`;
-    h+=`<g class="${cls}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(tlab(id,n.addr))}"><title>${esc(tlab(id,n.addr)+'\n'+n.title)}</title><rect class="b" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="7" ${w?`style="stroke:${w.c}"`:''}/><text class="id" x="${p.x+7}" y="${p.y+16}">${esc(did)}</text><text x="${p.x+12+did.length*7.6}" y="${p.y+16}">${esc(lt)}</text>${mk}</g>`;
+    h+=`<g class="${cls}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(tlab(id,n.addr))}"><title>${esc(tlab(id,n.addr)+'\n'+n.title)}</title><rect class="b" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="7" ${w?`style="stroke:${w.c}"`:(!inn&&n.book?`style="stroke:${bkColor(n.book)};stroke-width:1.6"`:'')}/><text class="id" x="${p.x+7}" y="${p.y+16}">${esc(did)}</text><text x="${p.x+12+did.length*7.6}" y="${p.y+16}">${esc(lt)}</text>${mk}</g>`;
   });
   svg.innerHTML=h; svg.classList.toggle('dim',!!sel);
 }
@@ -501,7 +528,7 @@ async function openWin(id,ty){
   const el=document.createElement('section'); el.className='win'; el.style.setProperty('--c',c); el.setAttribute('role','dialog');
   const v=notes[id]||{};
   const where=`${n.addr}${n.sub?' · '+n.sub:''}`;
-  el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa">${PAR()?`<button class="nt" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button>`:''}<button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍</button>${PAR()?`<button class="pg" title="Sayfada aç: bu taşın tam sayfası (Taşlar sekmesinde)" aria-label="Sayfada aç">↗ Sayfa</button>`:''}<button class="tz" data-tz="-1" title="Metni küçült (bütün pencerelerde)" aria-label="Metni küçült">A−</button><button class="tz" data-tz="1" title="Metni büyüt (bütün pencerelerde)" aria-label="Metni büyüt">A+</button><button class="mp_" title="Bu taşı haritada göster" aria-label="Haritada göster">⌖</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
+  el.innerHTML=`<div class="wh"><span class="kd">Taş</span><b class="t" title="${esc(n.title)}">${esc(n.title||n.id)}</b><span class="wa">${PAR()?`<button class="dr" title="Bu taşı bir derlemeye ekle" aria-label="Derlemeye ekle">➕</button><button class="nt" title="Not al: seçili ifadeyi (seçim yoksa bütün metni) notlarınıza ekler" aria-label="Not al">📝</button>`:''}<button class="fd" title="Bu pencerede kelime ara (Ctrl+F)" aria-label="Bu pencerede kelime ara">🔍</button>${PAR()?`<button class="pg" title="Sayfada aç: bu taşın tam sayfası (Taşlar sekmesinde)" aria-label="Sayfada aç">↗ Sayfa</button>`:''}<button class="tz" data-tz="-1" title="Metni küçült (bütün pencerelerde)" aria-label="Metni küçült">A−</button><button class="tz" data-tz="1" title="Metni büyüt (bütün pencerelerde)" aria-label="Metni büyüt">A+</button><button class="mp_" title="Bu taşı haritada göster" aria-label="Haritada göster">⌖</button><button class="wall" hidden>Hepsini kapat</button><button class="mn" title="Küçült / büyüt" aria-label="Küçült">–</button><button class="cl" title="Kapat" aria-label="Kapat">✕</button></span></div>
   <div class="wfind" hidden><input class="fin" type="search" placeholder="Bu pencerede kelime ara… (Enter: sonraki)" aria-label="Bu pencerede kelime ara" autocomplete="off"><span class="fcnt" aria-live="polite"></span><button class="fb" data-fd="-1" title="Önceki" aria-label="Önceki">▲</button><button class="fb" data-fd="1" title="Sonraki" aria-label="Sonraki">▼</button><button class="fb" data-fx="1" title="Aramayı kapat" aria-label="Aramayı kapat">✕</button></div>
   <div class="wb"><div class="wtz"><p class="meta">${tlabH(n.id,where)}</p><p class="quote">${esc(qv(n))}</p>${(n.notes||[]).map(x=>`<p class="note0">${esc(x)}</p>`).join('')}<div class="lks"></div></div></div>
   <button type="button" class="wftg" title="Düğmeleri ve not alanını aç / kapat"></button>
@@ -539,7 +566,7 @@ async function openWin(id,ty){
   el.querySelector('textarea').addEventListener('input',e=>{ markSaved(id,'Yazılıyor…'); upd({n:e.target.value}); renderList(); clearTimeout(W[id].dt); W[id].dt=setTimeout(draw,500); });
   el.addEventListener('click',e=>{
     const tzb=e.target.closest('[data-tz]'); if(tzb){ tzStep(+tzb.dataset.tz); return; }
-    if(e.target.closest('.fd')){ fOpen(id); return; }
+    if(e.target.closest('.fd')){ fOpen(id); return; } const drb=e.target.closest('.dr'); if(drb){ try{ const r=drb.getBoundingClientRect(), fr=window.frameElement?window.frameElement.getBoundingClientRect():{left:0,top:0}; window.parent.fhDrlPick(['b:'+id],{x:fr.left+r.left,y:fr.top+r.bottom},(W[id]&&W[id].q)||$('#q').value.trim()); }catch(err){} return; }
     if(e.target.closest('.nt')){ const P=PAR(); if(!P) return; const n=N[id]||{}; const T=P.bgTas(id); const sl=getSelection(); const st=sl&&!sl.isCollapsed&&el.querySelector('.wb').contains(sl.anchorNode)?String(sl).replace(/\s+/g,' ').trim():''; const tx=st.length>=3?st:String(qv(n)||'').replace(/\s+/g,' ').trim(); P.ntDialog(tx,null,T?{src:T.src,go:T.go}:{src:`${n.addr||id}${n.sub?' · '+n.sub:''}`,go:''}); return; }
     if(e.target.closest('.pg')){ const P=PAR(); if(!P) return; const T=P.bgTas(id); if(!T){ P.toast&&P.toast('Bu taşın sayfası bulunamadı.'); return; } P.go(T.go); return; }
     const fd=e.target.closest('[data-fd]'); if(fd){ fGo(id,+fd.dataset.fd); return; }
@@ -607,7 +634,7 @@ function hlDots(v){ const cs=[...new Set(hlNorm(v.h).map(r=>r.c))]; return cs.le
 function hlCut(h,s,e){ const out=[]; hlNorm(h).forEach(r=>{ if(r.e<=s||r.s>=e){ out.push(r); return; } if(r.s<s) out.push({s:r.s,e:s,c:r.c}); if(r.e>e) out.push({s:e,e:r.e,c:r.c}); }); return out; }
 function updNote(id,patch){ const cur=notes[id]||{c:false,n:''}; const ti=IDX&&IDX.tas[id]; const nv={...cur,...patch,ad:ti?ti[0]:cur.ad,ti:ti?ti[1]:cur.ti,t:Date.now(),u:true}; if(!nv.t0) nv.t0=Date.now(); store('notes',id,nv); }
 const hlpal=document.getElementById('hlpal'); let hlSel=null;
-hlpal.innerHTML=HLC.map((c,i)=>`<button data-hc="${i}" style="background:${c}" title="${HLN[i]}" aria-label="${HLN[i]} ile işaretle"></button>`).join('')+'<button class="er" data-hc="-1" title="Seçili yerdeki işareti kaldır">Sil</button>';
+hlpal.innerHTML=HLC.map((c,i)=>`<button data-hc="${i}" style="background:${c}" title="${HLN[i]}" aria-label="${HLN[i]} ile işaretle"></button>`).join('')+'<button class="er" data-hc="-1" title="Seçili yerdeki işareti kaldır">Sil</button>'+(PAR()?'<span class="hsep"></span><button class="ha" data-ha="nt" title="Seçtiğiniz bölümü notlarınıza alın">❝ Not al</button><button class="ha ha-ai" data-ha="ai" title="Seçtiğiniz ifadeyi yapay zekâya sorun">✦ Sor</button><button class="ha ha-dr" data-ha="dr" title="Seçtiğiniz bölümü bir derlemeye ekleyin">➕ Derleme</button>':'');
 function qOff(qe,node,off){ const r=document.createRange(); r.setStart(qe,0); r.setEnd(node,off); return r.toString().length; }
 function hlCheck(){
   const sel=getSelection(); if(!sel||sel.isCollapsed||!sel.rangeCount){ hlHide(); return; }
@@ -615,15 +642,21 @@ function hlCheck(){
   if(!qa||qa!==qb){ hlHide(); return; }
   const id=Object.keys(W).find(k=>W[k].el.contains(qa)); if(!id){ hlHide(); return; }
   let s=qOff(qa,rg.startContainer,rg.startOffset), e=qOff(qa,rg.endContainer,rg.endOffset); if(e-s<1){ hlHide(); return; }
-  hlSel={id,s,e};
-  const b=rg.getBoundingClientRect(); hlpal.classList.add('open'); const pw=hlpal.offsetWidth, ph=hlpal.offsetHeight;
+  hlSel={id,s,e,tx:String(sel).replace(/\s+/g,' ').trim()};
+  const drb=hlpal.querySelector('[data-ha="dr"]'); if(drb) drb.hidden=!tno(id);
+  const b=rg.getBoundingClientRect(); hlpal.style.left='0px'; hlpal.classList.add('open'); const pw=hlpal.offsetWidth, ph=hlpal.offsetHeight;
   let x=Math.min(Math.max(6,b.left+b.width/2-pw/2),innerWidth-pw-6), y=b.top-ph-8; if(y<6) y=b.bottom+8;
   hlpal.style.left=x+'px'; hlpal.style.top=y+'px';
 }
 function hlHide(){ hlpal.classList.remove('open'); hlSel=null; }
 let hlT=null; document.addEventListener('selectionchange',()=>{ clearTimeout(hlT); hlT=setTimeout(hlCheck,180); });
 hlpal.addEventListener('pointerdown',e=>e.preventDefault());
-hlpal.addEventListener('click',e=>{ const b=e.target.closest('[data-hc]'); if(!b||!hlSel) return; const {id,s,e:en}=hlSel, c=+b.dataset.hc;
+hlpal.addEventListener('click',e=>{ const ha=e.target.closest('[data-ha]'); if(ha&&hlSel){ const {id,tx}=hlSel; const P=PAR(); const n=N[id]||{}; if(!P||!tx) return;
+    if(ha.dataset.ha==='nt'){ const T=P.bgTas(id); getSelection().removeAllRanges(); hlHide(); P.ntDialog(tx,null,T?{src:T.src,go:T.go}:{src:`${n.addr||id}${n.sub?' · '+n.sub:''}`,go:''}); return; }
+    if(ha.dataset.ha==='ai'){ getSelection().removeAllRanges(); hlHide(); try{ P.fhAsk&&P.fhAsk(tx); }catch(er){} return; }
+    if(ha.dataset.ha==='dr'){ const r=ha.getBoundingClientRect(), fr=window.frameElement?window.frameElement.getBoundingClientRect():{left:0,top:0}; const q=(W[id]&&W[id].q)||$('#q').value.trim(); getSelection().removeAllRanges(); hlHide(); try{ P.fhDrlPick(['b:'+id],{x:fr.left+r.left,y:fr.top+r.bottom},q,tx); }catch(er){} return; }
+    return; }
+  const b=e.target.closest('[data-hc]'); if(!b||!hlSel) return; const {id,s,e:en}=hlSel, c=+b.dataset.hc;
   let h=hlCut((notes[id]||{}).h,s,en); if(c>=0) h.push({s,e:en,c}); const qq=N[id]?qv(N[id]):''; h=hlNorm(h).map(r=>({s:r.s,e:r.e,c:r.c,tx:qq.slice(r.s,r.e)}));
   updNote(id,{h}); getSelection().removeAllRanges(); hlHide(); fillWin(id); renderList(); });
 addEventListener('scroll',()=>{ if(hlpal.classList.contains('open')) hlCheck(); },{passive:true,capture:true});
