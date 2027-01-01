@@ -40,7 +40,7 @@ a{color:var(--green)}
 .top .brand{font-weight:700;letter-spacing:.2px;margin-inline-end:6px;cursor:pointer;font-size:12.5px;line-height:1.25;max-width:205px}.top .brand span{display:block;white-space:nowrap}
 .nb{min-width:44px;height:44px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;cursor:pointer;padding:0 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .nb:hover:not(:disabled){background:#ffffff2a}
-#bagliFr{position:fixed;left:0;right:0;bottom:0;top:64px;width:100%;height:calc(100vh - 64px);border:0;z-index:15;background:var(--bg)}#bagliFr[hidden]{display:none}#incilFr{position:fixed;left:0;right:0;bottom:0;top:64px;width:100%;height:calc(100vh - 64px);border:0;z-index:15;background:var(--bg)}#incilFr[hidden]{display:none}.nb.on{background:#ffffff33}.nb:disabled{opacity:.35;cursor:default}
+#bagliFr{position:fixed;left:0;right:0;bottom:0;top:64px;width:100%;height:calc(100vh - 64px);border:0;z-index:15;background:var(--bg)}#bagliFr[hidden]{display:none}#oyunFr{position:fixed;left:0;right:0;bottom:0;top:64px;width:100%;height:calc(100vh - 64px);border:0;z-index:15;background:#0f6b73}#oyunFr[hidden]{display:none}#incilFr{position:fixed;left:0;right:0;bottom:0;top:64px;width:100%;height:calc(100vh - 64px);border:0;z-index:15;background:var(--bg)}#incilFr[hidden]{display:none}.nb.on{background:#ffffff33}.nb:disabled{opacity:.35;cursor:default}
 .nb:focus-visible,button:focus-visible,input:focus-visible,.lk:focus-visible{outline:3px solid #f5c84c;outline-offset:2px}
 .search{flex:1 1 220px;display:flex}
 .search input{width:100%;height:44px;border-radius:10px;border:0;padding:0 14px;font-size:16px;background:#fff;color:#14201b}
@@ -491,11 +491,12 @@ html.stars-on .kfull [style*="color:#7A3E1D"]{color:#d9a27a!important}
     <button class="stab brick" id="risaleBtn" data-tab="risale" role="tab" title="Risale-i Nur Sarayı ve Fihrist Taşları"><span class="ti"><svg class="brk" viewBox="0 0 24 18" width="21" height="16" aria-hidden="true"><rect x="0" y="0" width="11" height="5" rx="1"/><rect x="13" y="0" width="11" height="5" rx="1"/><rect x="0" y="6.5" width="5" height="5" rx="1"/><rect x="6.5" y="6.5" width="11" height="5" rx="1"/><rect x="19" y="6.5" width="5" height="5" rx="1"/><rect x="0" y="13" width="11" height="5" rx="1"/><rect x="13" y="13" width="11" height="5" rx="1"/></svg></span><span class="tx">Risale-i Nur Taşları</span><span class="ts">Taşlar</span></button>
     <button class="stab" id="bagliBtn" data-tab="bagli" role="tab" title="Bağlı taşlar: bağ haritası, notlar, okuma yolları ve zihin haritası"><span class="ti">🔗</span><span class="tx">Bağlı taşlar</span><span class="ts">Bağlı taşlar</span></button>
     <button class="stab" id="nurBtn" data-tab="kutuphane" role="tab" title="Nur Kütüphanesi: Külliyat, PDF'ler, video sohbetler ve linkler"><span class="ti">📚</span><span class="tx">Nur Kütüphanesi</span><span class="ts">Kütüphane</span></button>
-    <button class="stab" data-tab="kitap" role="tab" title="Kitap fihristleri: içindekiler ve kitapta geçen âyetler"><span class="ti">📖</span><span class="tx">Kitap fihristleri</span><span class="ts">Kitaplar</span></button>
+    <button class="stab" data-tab="kitap" role="tab" title="Kitap fihristleri: içindekiler ve kitapta geçen âyetler"><span class="ti">📖</span><span class="tx">Kitaplar</span><span class="ts">Kitaplar</span></button>
     <button class="stab" id="eserBtn" data-tab="eserler" role="tab" title="İslam ve Felsefe Çalışmaları: ders notları ve kitaplar"><span class="ti">📘</span><span class="tx">İslam ve Felsefe</span><span class="ts">Felsefe</span></button>
     <button class="stab" id="incilBtn" data-tab="incil" role="tab" title="İncil Bağlantıları: Yeni Ahit âyetleri bağlamıyla, Kur'an karşılıkları ve cevap taslakları"><span class="ti">📜</span><span class="tx">İncil Bağlantıları</span><span class="ts">İncil</span></button>
     <button class="stab" id="vidBtn" data-tab="videolar" role="tab" title="Videolar"><span class="ti">▶</span><span class="tx">Videolar</span><span class="ts">Videolar</span></button>
     <button class="stab" data-tab="bulmaca" role="tab" title="Nur Kelime Avı: Risale-i Nur'dan bulmacalar"><span class="ti">🧩</span><span class="tx">Nur Kelime Avı</span><span class="ts">Kelime Avı</span></button>
+    <button class="stab" id="oyunBtn" data-tab="oyun" role="tab" title="Nur'dan Çocuk Oyunları: Risale-i Nur'dan yolculuklar"><span class="ti">🎮</span><span class="tx">Nur'dan Çocuk Oyunları</span><span class="ts">Oyunlar</span></button>
     <button class="stab" data-tab="uygulamalar" role="tab" title="Uygulamalar"><span class="ti">📱</span><span class="tx">Uygulamalar</span><span class="ts">Uygulamalar</span></button>
     <button class="stab" id="notBtn" data-tab="notlar" role="tab" title="Notlarım: topladığınız veciz ifadeler"><span class="ti">📒</span><span class="tx">Notlarım</span><span class="ts">Notlarım</span><span class="nbc" id="notCnt"></span></button>
   </nav>
@@ -1461,6 +1462,7 @@ function kutForm(t){const tab=(k,l)=>`<button class="${t===k?'on':''}" data-ktab
     <label>Kısa açıklama <span class="hint">— isteğe bağlı</span><textarea id="kNo" style="height:80px"></textarea></label>
     <div class="row"><button class="btn" data-ksave="1">Kaydet</button><button class="btn ghost" data-kcancel="1">Vazgeç</button></div></div></div>`}
 V.bagli=()=>`<p class="sub" style="margin:0">Bağlı taşlar yükleniyor…</p>`;
+V.oyun=()=>`<p class="sub" style="margin:0">Nur'dan Çocuk Oyunları yükleniyor…</p>`;
 V.kutuphane=(_,o)=>{const K=D.kutuphane;const t=o.kt||'eser';const pdfs=kutItems.filter(x=>x.type==='pdf'),vids=kutItems.filter(x=>x.type!=='pdf');
   const tab=(k,l)=>`<button class="${t===k?'on':''}" data-kt="${k}">${l}</button>`;
   const groups=[...new Set(K.books.map(b=>b.group))];const open=o.kbOpen||[];
@@ -2612,7 +2614,7 @@ function hisRender(){const f=FW.his;if(!f||f.hidden)return;f.querySelector('.fw-
   let cur='',o='';L.forEach(x=>{const d=day(x.t);if(d!==cur){cur=d;o+=`<div class="fw-day">${d}</div>`}
     o+=`<button type="button" class="fw-it fw-h" data-his="${x.i}"><span class="fw-tm">${new Date(x.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span><span class="fw-hb"><b>${HIC[x.k]||'•'} ${esc(x.ttl||'')}</b><small>${HIW[x.k]||''}${x.sub?' · '+esc(x.sub):''}</small></span></button>`});
   f.querySelector('.fw-bd').innerHTML=o}
-function hisRoute(route){const m=document.getElementById('main');const h=m?.querySelector('h1,h2');let ttl=(h?.textContent||'').replace(/\s+/g,' ').trim();if(!ttl)ttl=({bagli:'Bağlı taşlar',incil:'İncil Bağlantıları',giris:'Giriş',notlar:'Notlarım',videolar:'Videolar',kutuphane:'Nur Kütüphanesi',risale:'Risale-i Nur',eserler:'İslam ve Felsefe Çalışmaları',bulmaca:'Nur Kelime Avı'})[route]||route;hisAdd({k:'r',o:{go:route},ttl:ttl.slice(0,120),sub:route})}
+function hisRoute(route){const m=document.getElementById('main');const h=m?.querySelector('h1,h2');let ttl=(h?.textContent||'').replace(/\s+/g,' ').trim();if(!ttl)ttl=({bagli:'Bağlı taşlar',incil:'İncil Bağlantıları',giris:'Giriş',notlar:'Notlarım',videolar:'Videolar',kutuphane:'Nur Kütüphanesi',risale:'Risale-i Nur',eserler:'İslam ve Felsefe Çalışmaları',bulmaca:'Nur Kelime Avı',oyun:"Nur'dan Çocuk Oyunları"})[route]||route;hisAdd({k:'r',o:{go:route},ttl:ttl.slice(0,120),sub:route})}
 // ---- olaylar ----
 document.addEventListener('click',e=>{
   const x=e.target.closest('[data-fwx]');if(x){fwToggle(x.dataset.fwx);return}
@@ -2859,9 +2861,9 @@ function fzStep(d){const i=FZS.indexOf(fzGet());fzApply(FZS[Math.max(0,Math.min(
 $('#fzDn').addEventListener('click',()=>fzStep(-1));$('#fzUp').addEventListener('click',()=>fzStep(1));
 fzApply(fzGet(),false);tzApply(tzGet(),false);
 // ---------- sekmeler (her bölüm kendi geçmişiyle) ----------
-const TB={home:'giris',sor:'sor',kuran:'sure-1',risale:'risale',bagli:'bagli',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',incil:'incil',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
-const TV={giris:'home',sor:'sor',risale:'risale',bagli:'bagli',incil:'incil',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',videolar:'videolar',bulmaca:'bulmaca',uygulamalar:'uygulamalar',notlar:'notlar'};
-let TK='home';const TS={};const FR={bagli:'bagliFr'};let tabT=0;
+const TB={home:'giris',sor:'sor',kuran:'sure-1',risale:'risale',bagli:'bagli',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',incil:'incil',videolar:'videolar',bulmaca:'bulmaca',oyun:'oyun',uygulamalar:'uygulamalar',notlar:'notlar'};
+const TV={giris:'home',sor:'sor',risale:'risale',bagli:'bagli',incil:'incil',kutuphane:'kutuphane',kitap:'kitap',eserler:'eserler',videolar:'videolar',bulmaca:'bulmaca',oyun:'oyun',uygulamalar:'uygulamalar',notlar:'notlar'};
+let TK='home';const TS={};const FR={bagli:'bagliFr',oyun:'oyunFr'};let tabT=0;
 function tabOf(route){return TV[parse(route)[0]]||null}
 function detSave(){const e=H.stack[H.i];if(!e||FR[TK])return;const m=document.getElementById('main');if(!m)return;const o=[];m.querySelectorAll('details').forEach((d,k)=>{if(d.open)o.push(k)});e.opts.det=o}
 function detLoad(opts){if(!opts||!Array.isArray(opts.det)||!opts.det.length)return;const ds=document.getElementById('main').querySelectorAll('details');opts.det.forEach(k=>{if(ds[k])ds[k].open=true})}
@@ -2932,6 +2934,12 @@ function bagliShow(on){let f=document.getElementById('bagliFr');if(on&&PANES.len
     else{delete f.dataset.out;f.classList.remove('tab-out');f.hidden=!on}if(on)bagliFit()}
   let mo=false;try{mo=localStorage.getItem('bagli_menu_off')==='1'}catch(e){}document.body.classList.toggle('bg-min',!!on&&mo);if(on)bagliFit();
   document.getElementById('bagliBtn')?.classList.toggle('on',on)}
+function oyunShow(on){let f=document.getElementById('oyunFr');if(on&&PANES.length)paneCloseAll();
+  if(on&&!f){f=document.createElement('iframe');f.id='oyunFr';f.title="Nur'dan Çocuk Oyunları";f.src='oyun/index.html';f.setAttribute('allow','autoplay');document.body.appendChild(f);addEventListener('resize',oyunFit)}
+  if(f){if(!on&&f.dataset.out&&!f.hidden){const dx=f.dataset.out;delete f.dataset.out;f.style.setProperty('--tdx',dx+'px');f.classList.remove('tab-in');f.classList.add('tab-out');const end=()=>{if(!f.classList.contains('tab-out'))return;f.classList.remove('tab-out');if(TK!=='oyun')f.hidden=true};f.addEventListener('animationend',end,{once:true});setTimeout(end,600)}
+    else{delete f.dataset.out;f.classList.remove('tab-out');f.hidden=!on}if(on){oyunFit();setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},80)}}
+  document.getElementById('oyunBtn')?.classList.toggle('on',on)}
+function oyunFit(){const f=document.getElementById('oyunFr'),t=document.querySelector('.top');if(f&&t){const y=Math.max(0,t.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y)+'px'}}
 function bagliMenu(off){document.body.classList.toggle('bg-min',!!off&&TK==='bagli');bagliFit()}
 function bagliFit(){const f=document.getElementById('bagliFr'),t=document.querySelector('.top');if(f&&t){const y=Math.max(0,t.getBoundingClientRect().bottom);f.style.top=y+'px';f.style.height=(innerHeight-y)+'px'}}
 function incilShow(on){let f=document.getElementById('incilFr');if(on&&PANES.length)paneCloseAll();
@@ -2954,6 +2962,7 @@ function render(){if(typeof SZ!=="undefined"&&SZ.el)szClose(true);
   const cf=$('#cf');if(cf)cf.addEventListener('input',()=>{const f=fold(cf.value);document.querySelectorAll('#idx button').forEach(b=>b.style.display=fold(b.textContent).includes(f)?'':'none')});
   bindDrop();
   bagliShow(v==='bagli');
+  oyunShow(v==='oyun');
   try{hisRoute(route)}catch(e){}
   tabMark();
   if(v==='eser')eserAfter(args,opts);
@@ -2971,7 +2980,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&H.stack[
 $('#brand').onclick=()=>{if(TK!=='home')tabClick('home');if(H.stack[H.i]?.route!=='giris')goRaw('giris',true,{})};
 const setTh=()=>document.documentElement.style.setProperty('--th',$('.top').offsetHeight+'px');setTh();new ResizeObserver(setTh).observe($('.top'));$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
 const wrapEl=$('#side').parentElement;
-function setSl(open){wrapEl.classList.toggle('slc',!open);const t=$('#slT');t.textContent=open?'«':'»';t.title=t.ariaLabel=open?'Sûre listesini kapat':'Sûre listesini aç';try{localStorage.setItem('slClosed',open?'0':'1')}catch(e){}}
+function setSl(open){wrapEl.classList.toggle('slc',!open);const t=$('#slT');t.textContent=open?'«':'»';t.title=t.ariaLabel=open?'Sûre listesini kapat':'Sûre listesini aç';try{localStorage.setItem('slClosed',open?'0':'1')}catch(e){}requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}
 try{if(localStorage.getItem('slClosed')==='1')setSl(false)}catch(e){}
 $('#slT').onclick=()=>{if(matchMedia('(max-width:820px)').matches){$('#side').classList.remove('open');return}setSl(wrapEl.classList.contains('slc'))};
 $('#slV').onclick=()=>{setSl(true);$('#sf').focus()};
@@ -3554,7 +3563,7 @@ html.stars-on .card{background:rgba(22,32,29,.82)}
       if(warp){const qx=cx+s.x/z0*f,qy=cy+s.y/z0*f;sx.strokeStyle=`rgba(${s.c},${a})`;sx.lineWidth=r;sx.beginPath();sx.moveTo(qx,qy);sx.lineTo(px,py);sx.stroke()}
       else{sx.fillStyle=`rgba(${s.c},${a})`;sx.beginPath();sx.arc(px,py,r,0,6.283);sx.fill()}}}
   function frame(t){raf=requestAnimationFrame(frame);if(document.hidden||!W||!innerWidth)return;
-    if(!EMB){const fr=document.getElementById('bagliFr');if(fr&&fr.offsetWidth>0&&fr.offsetHeight>H*.5)return}
+    if(!EMB){const fr=document.getElementById('bagliFr'),fo=document.getElementById('oyunFr');if((fr&&fr.offsetWidth>0&&fr.offsetHeight>H*.5)||(fo&&fo.offsetWidth>0&&fo.offsetHeight>H*.5))return}
     const warp=t<boostUntil,flying=t-flyT0<1600;if(!warp&&!flying&&t-last<33)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;
     yaw+=SPIN*dt;yawOff+=(yawOffT-yawOff)*Math.min(1,dt*2.2);
     sx.clearRect(0,0,W,H);drawStars(dt,warp);drawPalace(t)}
